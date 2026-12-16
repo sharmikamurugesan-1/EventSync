@@ -1,0 +1,65 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Attendance Reports – EventSync{% endblock %}
+{% block breadcrumb %}Attendance Reports{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 class="page-title">Attendance Reports</h1>
+    <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Filter verified attendance records and export CSV reports.</p>
+  </div>
+  <a href="{{ url_for('organizer.export_reports', event_id=selected_event_id, session_id=selected_session_id) }}" class="btn btn-primary">
+    <i data-lucide="download" style="width:16px;height:16px;"></i> Export CSV
+  </a>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:1.25rem;">
+  <div class="card"><div class="meta-text">Accepted Check-Ins</div><div style="font-size:1.6rem;font-weight:800;color:var(--success);">{{ accepted_attempts }}</div></div>
+  <div class="card"><div class="meta-text">Rejected Attempts</div><div style="font-size:1.6rem;font-weight:800;color:var(--error);">{{ rejected_attempts }}</div></div>
+  <div class="card"><div class="meta-text">Check-In Success Rate</div><div style="font-size:1.6rem;font-weight:800;color:var(--orange-accent);">{{ success_rate }}%</div></div>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+  <div style="flex:1;min-width:200px;">
+    <label class="form-label">Event</label>
+    <select name="event_id" class="form-select">
+      <option value="">All Events</option>
+      {% for ev in events %}
+        <option value="{{ ev.id }}" {{ 'selected' if selected_event_id == ev.id }}>{{ ev.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:1;min-width:200px;">
+    <label class="form-label">Session</label>
+    <select name="session_id" class="form-select">
+      <option value="">All Sessions</option>
+      {% for s in sessions %}
+        <option value="{{ s.id }}" {{ 'selected' if selected_session_id == s.id }}>{{ s.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Apply Filters</button>
+  <a href="{{ url_for('organizer.reports') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Attendance Code</th><th>Participant</th><th>Event</th><th>Session</th><th>Checked-In By</th><th>Timestamp</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td><span class="meta-text">{{ r.attendance_code }}</span></td>
+        <td><strong>{{ r.participant.full_name }}</strong><div class="meta-text">{{ r.participant.public_id }}</div></td>
+        <td>{{ r.session.event.title }}</td>
+        <td>{{ r.session.title }}</td>
+        <td>{{ r.volunteer.full_name if r.volunteer else 'System' }}</td>
+        <td>{{ r.checked_in_at | local_dt('%b %d, %Y %I:%M %p') }}</td>
+        <td><span class="badge {{ 'badge-warning' if r.status == 'corrected' else 'badge-success' }}">{{ r.status.replace('_', ' ') }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No attendance records match the selected filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

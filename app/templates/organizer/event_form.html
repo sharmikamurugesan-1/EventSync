@@ -1,0 +1,104 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}{{ 'Edit Event' if event else 'Create Event' }} – EventSync{% endblock %}
+{% block breadcrumb %}{{ 'Edit Event' if event else 'Create Event' }}{% endblock %}
+
+{% block content %}
+<div style="max-width:820px;margin:0 auto;">
+  <div style="margin-bottom:1.25rem;">
+    <h1 class="page-title">{{ 'Edit Event: ' + event.title if event else 'Create New Event' }}</h1>
+    <p style="color:var(--text-secondary);margin:0.25rem 0 0;">Configure event schedule, venue, capacity, and publishing status.</p>
+  </div>
+
+  <form method="POST" class="card" data-prevent-double="true">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Event Title *</label>
+        <input type="text" name="title" value="{{ event.title if event else '' }}" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <input type="text" name="category" value="{{ event.category if event else 'Workshop' }}" class="form-control" required />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description *</label>
+      <textarea name="description" rows="4" class="form-textarea" required>{{ event.description if event else '' }}</textarea>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Venue *</label>
+        <input type="text" name="venue" value="{{ event.venue if event else '' }}" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location / Campus *</label>
+        <input type="text" name="location" value="{{ event.location if event else '' }}" class="form-control" required />
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Start Date *</label>
+        <input type="date" name="start_date" value="{{ event.start_date.isoformat() if event else '' }}" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date *</label>
+        <input type="date" name="end_date" value="{{ event.end_date.isoformat() if event else '' }}" class="form-control" required />
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label">Registration Opening Date</label>
+        <input type="date" name="reg_open_date" value="{{ event.reg_open_date.isoformat() if event and event.reg_open_date else '' }}" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Registration Closing Date</label>
+        <input type="date" name="reg_close_date" value="{{ event.reg_close_date.isoformat() if event and event.reg_close_date else '' }}" class="form-control" />
+      </div>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label">Event Capacity *</label>
+        <input type="number" name="capacity" min="1" value="{{ event.capacity if event else 50 }}" class="form-control" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Organizer</label>
+        <select name="organizer_id" class="form-select">
+          {% for org in organizers %}
+            <option value="{{ org.id }}" {{ 'selected' if (event and event.organizer_id == org.id) or (not event and current_user.id == org.id) }}>{{ org.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if event %}
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          {% for st in ['draft', 'published', 'registration_open', 'registration_closed', 'completed', 'cancelled'] %}
+            <option value="{{ st }}" {{ 'selected' if event.status == st }}>{{ st.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Banner Image URL (Optional)</label>
+      <input type="url" name="image_url" value="{{ event.image_url if event and event.image_url else '' }}" class="form-control" placeholder="https://..." />
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;">
+      <a href="{{ url_for('organizer.events') }}" class="btn btn-secondary">Cancel</a>
+      {% if not event %}
+        <button type="submit" name="action_btn" value="draft" class="btn btn-secondary">Save as Draft</button>
+        <button type="submit" name="action_btn" value="publish" class="btn btn-primary">Publish &amp; Open Registration</button>
+      {% else %}
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      {% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

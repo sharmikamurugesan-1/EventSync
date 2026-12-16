@@ -1,0 +1,176 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Live Attendance – EventSync{% endblock %}
+{% block breadcrumb %}Live Attendance{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
+      <h1 class="page-title">Live Attendance Monitor</h1>
+      <span id="liveConnectionBadge" class="badge badge-warning">Connecting...</span>
+    </div>
+    <p style="color:var(--text-secondary);margin:0;">
+      Authoritative backend stream • Last updated: <span id="liveLastUpdated">{{ snapshot.summary.last_updated }}</span>
+    </p>
+  </div>
+  <div style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap;">
+    <form method="GET" style="display:flex;gap:0.5rem;">
+      <select name="event_id" class="form-select" onchange="this.form.submit()" style="min-width:200px;">
+        <option value="">All Events</option>
+        {% for ev in events %}
+          <option value="{{ ev.id }}" {{ 'selected' if selected_event_id == ev.id }}>{{ ev.title }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <button type="button" id="manualRefreshBtn" class="btn btn-secondary">Refresh Now</button>
+  </div>
+</div>
+
+<!-- Live Summary KPIs -->
+<div class="grid grid-kpi" style="margin-bottom:1.5rem;">
+  <div class="card"><div class="meta-text">Registered</div><div id="sumRegistered" style="font-size:1.75rem;font-weight:800;">{{ snapshot.summary.total_registered }}</div></div>
+  <div class="card"><div class="meta-text">Checked-In</div><div id="sumCheckedIn" style="font-size:1.75rem;font-weight:800;color:var(--success);">{{ snapshot.summary.total_checked_in }}</div></div>
+  <div class="card"><div class="meta-text">Pending</div><div id="sumPending" style="font-size:1.75rem;font-weight:800;color:var(--warning);">{{ snapshot.summary.pending }}</div></div>
+  <div class="card"><div class="meta-text">Attendance %</div><div id="sumPercent" style="font-size:1.75rem;font-weight:800;color:var(--orange-accent);">{{ snapshot.summary.attendance_percentage }}%</div></div>
+  <div class="card"><div class="meta-text">Remaining Seats</div><div id="sumRemaining" style="font-size:1.75rem;font-weight:800;">{{ snapshot.summary.remaining_seats }}</div></div>
+</div>
+
+<!-- Session-Wise Progress Cards & Live Activity -->
+<div class="grid grid-3" style="grid-template-columns:1.7fr 1fr;">
+  <div>
+    <h2 class="section-title" style="margin-bottom:0.85rem;">Session-Wise Attendance</h2>
+    <div id="sessionCardsContainer" class="grid grid-2">
+      {% for s in snapshot.sessions %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.65rem;">
+          <div>
+            <div class="meta-text">{{ s.event_title }}</div>
+            <h3 class="card-title">{{ s.title }}</h3>
+          </div>
+          <span class="badge badge-orange">{{ s.attendance_percentage }}%</span>
+        </div>
+        <div class="progress-track" style="margin-bottom:0.75rem;">
+          <div class="progress-fill success" style="width:{{ s.attendance_percentage }}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+          <span>Checked-In: <strong style="color:var(--text-primary);">{{ s.checked_in_count }}/{{ s.registered_count }}</strong></span>
+          <span>Seats Left: <strong>{{ s.remaining_seats }}</strong></span>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="grid-column:1/-1;"><p style="color:var(--text-muted);margin:0;">No sessions found.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title" style="margin-bottom:0.85rem;">Live Check-In Feed</h2>
+    <div id="liveFeedContainer" class="card" style="display:flex;flex-direction:column;gap:0.65rem;">
+      {% for rec in snapshot.recent_checkins %}
+      <div style="padding:0.65rem 0.75rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.84rem;">{{ rec.participant_name }}</strong>
+          <span class="badge badge-success" style="font-size:0.66rem;">Checked In</span>
+        </div>
+        <div class="meta-text">{{ rec.session_title }} • {{ rec.checked_in_at }}</div>
+      </div>
+      {% else %}
+      <p class="meta-text" style="margin:0;">Waiting for check-in activity...</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const selectedEventId = {{ selected_event_id | tojson }};
+const badgeEl = document.getElementById("liveConnectionBadge");
+
+function updateLiveUI(data) {
+  const s = data.summary;
+  document.getElementById("sumRegistered").textContent = s.total_registered;
+  document.getElementById("sumCheckedIn").textContent = s.total_checked_in;
+  document.getElementById("sumPending").textContent = s.pending;
+  document.getElementById("sumPercent").textContent = `${s.attendance_percentage}%`;
+  document.getElementById("sumRemaining").textContent = s.remaining_seats;
+  document.getElementById("liveLastUpdated").textContent = new Date(s.last_updated).toLocaleTimeString();
+
+  const sesContainer = document.getElementById("sessionCardsContainer");
+  if (data.sessions.length === 0) {
+    sesContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><p class="meta-text">No sessions found.</p></div>`;
+  } else {
+    sesContainer.innerHTML = data.sessions.map(ses => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.65rem;">
+          <div>
+            <div class="meta-text">${window.escapeHtml(ses.event_title)}</div>
+            <h3 class="card-title">${window.escapeHtml(ses.title)}</h3>
+          </div>
+          <span class="badge badge-orange">${ses.attendance_percentage}%</span>
+        </div>
+        <div class="progress-track" style="margin-bottom:0.75rem;">
+          <div class="progress-fill success" style="width:${ses.attendance_percentage}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-secondary);">
+          <span>Checked-In: <strong style="color:var(--text-primary);">${ses.checked_in_count}/${ses.registered_count}</strong></span>
+          <span>Seats Left: <strong>${ses.remaining_seats}</strong></span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  const feedEl = document.getElementById("liveFeedContainer");
+  if (data.recent_checkins.length === 0) {
+    feedEl.innerHTML = `<p class="meta-text" style="margin:0;">Waiting for check-in activity...</p>`;
+  } else {
+    feedEl.innerHTML = data.recent_checkins.map(rec => `
+      <div style="padding:0.65rem 0.75rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.84rem;">${window.escapeHtml(rec.participant_name)}</strong>
+          <span class="badge badge-success" style="font-size:0.66rem;">Checked In</span>
+        </div>
+        <div class="meta-text">${window.escapeHtml(rec.session_title)} • ${new Date(rec.checked_in_at).toLocaleTimeString()}</div>
+      </div>
+    `).join("");
+  }
+}
+
+async function fetchSnapshot() {
+  const qs = selectedEventId ? `?event_id=${selectedEventId}` : "";
+  const res = await fetch(`/api/attendance/live${qs}`);
+  if (res.ok) {
+    const data = await res.json();
+    updateLiveUI(data);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("manualRefreshBtn").addEventListener("click", fetchSnapshot);
+
+  const qs = selectedEventId ? `?event_id=${selectedEventId}` : "";
+  if (window.EventSource) {
+    const evtSource = new EventSource(`/api/attendance/stream${qs}`);
+    evtSource.onopen = () => {
+      badgeEl.className = "badge badge-success";
+      badgeEl.textContent = "Live (SSE)";
+    };
+    evtSource.onmessage = (e) => {
+      try {
+        updateLiveUI(JSON.parse(e.data));
+      } catch (_) {}
+    };
+    evtSource.onerror = () => {
+      badgeEl.className = "badge badge-warning";
+      badgeEl.textContent = "Polling (3s)";
+      evtSource.close();
+      setInterval(fetchSnapshot, 3000);
+    };
+  } else {
+    badgeEl.className = "badge badge-warning";
+    badgeEl.textContent = "Polling (3s)";
+    setInterval(fetchSnapshot, 3000);
+  }
+});
+</script>
+{% endblock %}

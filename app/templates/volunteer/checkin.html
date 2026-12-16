@@ -1,0 +1,247 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Volunteer Check-In Desk – EventSync{% endblock %}
+{% block breadcrumb %}Check-In Desk{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 class="page-title">Volunteer Check-In Workspace</h1>
+    <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Verify participant tokens and record session attendance atomically.</p>
+  </div>
+  {% if selected_session %}
+    <span class="badge badge-success">Assigned Session: {{ selected_session.session_code }}</span>
+  {% endif %}
+</div>
+
+<div class="grid grid-3" style="grid-template-columns:1.35fr 1fr;">
+  <!-- Main Check-In Panel -->
+  <div class="card" style="padding:1.5rem;">
+    <h2 class="section-title" style="margin-bottom:1rem;">Token Verification</h2>
+
+    {% if sessions %}
+    <div class="form-group">
+      <label class="form-label" for="sessionSelect">Authorized Session</label>
+      <select id="sessionSelect" class="form-select">
+        {% for s in sessions %}
+          <option value="{{ s.id }}" {{ 'selected' if selected_session and selected_session.id == s.id }}>
+            {{ s.title }} ({{ s.event.title }}) – {{ s.checked_in_count }}/{{ s.max_capacity }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <form id="checkinForm" style="margin-bottom:1.25rem;">
+      <div class="form-group">
+        <label class="form-label" for="tokenInput">Participant Check-In Token</label>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <input type="text" id="tokenInput" class="form-control" style="flex:1;min-width:200px;font-family:monospace;font-size:1rem;text-transform:uppercase;" placeholder="EVS-XXXX-XXXX-XXXX" autocomplete="off" autofocus required />
+          <button type="submit" id="verifyBtn" class="btn btn-primary">Verify &amp; Check In</button>
+          <button type="button" id="scanQrBtn" class="btn btn-secondary" title="Scan QR with Camera">
+            <i data-lucide="camera" style="width:16px;height:16px;"></i> Scan QR
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Optional Camera Preview -->
+    <div id="qrScannerBox" style="display:none;margin-bottom:1.25rem;padding:0.85rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <span class="meta-text">Point camera at participant QR pass</span>
+        <button type="button" id="stopQrBtn" class="btn btn-ghost btn-sm">Close Camera</button>
+      </div>
+      <video id="qrVideo" style="width:100%;max-height:240px;border-radius:8px;background:#000;" autoplay playsinline></video>
+    </div>
+
+    <!-- Verification Result Banner -->
+    <div id="checkinResultBox" style="display:none;padding:1.15rem;border-radius:12px;border:1px solid var(--border);"></div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i data-lucide="calendar-off" style="width:22px;height:22px;"></i></div>
+      <h3 class="card-title">No Assigned Sessions</h3>
+      <p style="color:var(--text-secondary);margin:0.35rem 0 0;">An organizer must assign you to a workshop session before you can check in participants.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Check-Ins -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;gap:0.5rem;">
+      <h2 class="section-title">Recent Attempts</h2>
+      <select id="attemptFilter" class="form-select" style="width:auto;padding:0.3rem 0.6rem;font-size:0.78rem;">
+        <option value="all">All</option>
+        <option value="success">Accepted</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+
+    <div id="recentAttemptsList" style="display:flex;flex-direction:column;gap:0.6rem;max-height:420px;overflow-y:auto;">
+      {% for log in recent_attempts %}
+      <div class="attempt-item" data-result="{{ log.result }}" style="padding:0.65rem 0.8rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.82rem;">{{ log.action.replace('_', ' ') }}</strong>
+          <span class="badge {{ 'badge-success' if log.result == 'success' else 'badge-error' }}" style="font-size:0.65rem;">{{ log.result }}</span>
+        </div>
+        <div class="meta-text" style="margin-top:0.2rem;">{{ log.entity_id }} • {{ log.created_at | local_dt('%I:%M:%S %p') }}</div>
+      </div>
+      {% else %}
+      <p class="meta-text" id="emptyAttemptsMsg">No check-in attempts recorded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("checkinForm");
+  const tokenInput = document.getElementById("tokenInput");
+  const sessionSelect = document.getElementById("sessionSelect");
+  const verifyBtn = document.getElementById("verifyBtn");
+  const resultBox = document.getElementById("checkinResultBox");
+  const listEl = document.getElementById("recentAttemptsList");
+  const filterEl = document.getElementById("attemptFilter");
+
+  if (filterEl) {
+    filterEl.addEventListener("change", () => {
+      const val = filterEl.value;
+      document.querySelectorAll(".attempt-item").forEach(el => {
+        el.style.display = (val === "all" || el.dataset.result === val) ? "block" : "none";
+      });
+    });
+  }
+
+  function prependAttempt(action, entityId, result) {
+    const emptyMsg = document.getElementById("emptyAttemptsMsg");
+    if (emptyMsg) emptyMsg.remove();
+    const div = document.createElement("div");
+    div.className = "attempt-item";
+    div.dataset.result = result;
+    div.style.cssText = "padding:0.65rem 0.8rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;";
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:0.82rem;">${window.escapeHtml(action)}</strong>
+        <span class="badge ${result === 'success' ? 'badge-success' : 'badge-error'}" style="font-size:0.65rem;">${result}</span>
+      </div>
+      <div class="meta-text" style="margin-top:0.2rem;">${window.escapeHtml(entityId)} • ${new Date().toLocaleTimeString()}</div>
+    `;
+    listEl.prepend(div);
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const token = tokenInput.value.trim();
+      const sessionId = sessionSelect.value;
+      if (!token) return;
+
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Verifying...";
+      const csrf = document.querySelector("meta[name='csrf-token']")?.content || "";
+
+      try {
+        const res = await fetch("/api/checkin/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+          body: JSON.stringify({ token, session_id: sessionId })
+        });
+        const data = await res.json();
+        resultBox.style.display = "block";
+
+        if (data.success) {
+          resultBox.style.background = "rgba(34, 197, 94, 0.12)";
+          resultBox.style.borderColor = "rgba(34, 197, 94, 0.45)";
+          resultBox.innerHTML = `
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
+              <span class="badge badge-success">ACCEPTED</span>
+              <strong style="color:var(--success);font-size:1rem;">${window.escapeHtml(data.message)}</strong>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem;font-size:0.85rem;">
+              <div><span class="meta-text">Participant:</span> <strong>${window.escapeHtml(data.participant?.full_name)}</strong> (${window.escapeHtml(data.participant?.public_id)})</div>
+              <div><span class="meta-text">Event:</span> ${window.escapeHtml(data.session?.event_title)}</div>
+              <div><span class="meta-text">Session:</span> ${window.escapeHtml(data.session?.title)}</div>
+              <div><span class="meta-text">Volunteer:</span> ${window.escapeHtml(data.attendance?.volunteer_name)}</div>
+              <div><span class="meta-text">Timestamp:</span> ${new Date(data.attendance?.checked_in_at).toLocaleString()}</div>
+            </div>
+          `;
+          prependAttempt("checkin accepted", data.attendance?.attendance_code || token, "success");
+          tokenInput.value = "";
+        } else {
+          resultBox.style.background = "rgba(239, 68, 68, 0.12)";
+          resultBox.style.borderColor = "rgba(239, 68, 68, 0.45)";
+          let extra = "";
+          if (data.participant) {
+            extra += `<div style="margin-top:0.5rem;font-size:0.84rem;">Participant: <strong>${window.escapeHtml(data.participant.full_name)}</strong> (${window.escapeHtml(data.participant.public_id)})</div>`;
+          }
+          if (data.existing_checkin) {
+            extra += `<div class="meta-text" style="margin-top:0.25rem;">Original Check-In: ${new Date(data.existing_checkin.checked_in_at).toLocaleString()} by ${window.escapeHtml(data.existing_checkin.volunteer_name)}</div>`;
+          }
+          resultBox.innerHTML = `
+            <div style="display:flex;align-items:center;gap:0.6rem;">
+              <span class="badge badge-error">${window.escapeHtml(data.code)}</span>
+              <strong style="color:var(--error);font-size:0.98rem;">${window.escapeHtml(data.message)}</strong>
+            </div>
+            ${extra}
+          `;
+          prependAttempt(data.code.toLowerCase(), token, "rejected");
+        }
+      } catch (err) {
+        window.showToast("Network error while verifying token.", "error");
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Verify & Check In";
+        tokenInput.focus();
+      }
+    });
+  }
+
+  // Optional Browser BarcodeDetector QR Scanner
+  const scanBtn = document.getElementById("scanQrBtn");
+  const stopBtn = document.getElementById("stopQrBtn");
+  const scannerBox = document.getElementById("qrScannerBox");
+  const videoEl = document.getElementById("qrVideo");
+  let mediaStream = null;
+
+  if (scanBtn) {
+    scanBtn.addEventListener("click", async () => {
+      if (!("BarcodeDetector" in window) || !navigator.mediaDevices?.getUserMedia) {
+        window.showToast("Camera QR scanning is not supported in this browser. Enter or paste the token manually.", "warning");
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        videoEl.srcObject = mediaStream;
+        scannerBox.style.display = "block";
+        const detector = new BarcodeDetector({ formats: ["qr_code"] });
+        const scanLoop = async () => {
+          if (!mediaStream) return;
+          try {
+            const codes = await detector.detect(videoEl);
+            if (codes.length > 0) {
+              tokenInput.value = codes[0].rawValue;
+              stopCamera();
+              form.dispatchEvent(new Event("submit"));
+              return;
+            }
+          } catch (_) {}
+          requestAnimationFrame(scanLoop);
+        };
+        requestAnimationFrame(scanLoop);
+      } catch (_) {
+        window.showToast("Unable to access camera. Enter token manually.", "error");
+      }
+    });
+  }
+
+  function stopCamera() {
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+    if (scannerBox) scannerBox.style.display = "none";
+  }
+  if (stopBtn) stopBtn.addEventListener("click", stopCamera);
+});
+</script>
+{% endblock %}

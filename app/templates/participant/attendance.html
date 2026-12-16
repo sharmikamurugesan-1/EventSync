@@ -1,0 +1,26 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Attendance History – EventSync{% endblock %}
+{% block breadcrumb %}Attendance History{% endblock %}
+
+{% block content %}
+<h1 class="page-title" style="margin-bottom:1.25rem;">My Attendance History</h1>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Attendance ID</th><th>Event</th><th>Session</th><th>Session Date</th><th>Check-In Timestamp</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for rec in records %}
+      <tr>
+        <td><span class="meta-text">{{ rec.attendance_code }}</span></td>
+        <td><strong>{{ rec.session.event.title }}</strong></td>
+        <td>{{ rec.session.title }}</td>
+        <td>{{ rec.session.session_date.strftime('%b %d, %Y') }}</td>
+        <td>{{ rec.checked_in_at | local_dt('%b %d, %Y %I:%M %p') }}</td>
+        <td><span class="badge badge-success">{{ rec.status.replace('_', ' ') }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No attendance records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

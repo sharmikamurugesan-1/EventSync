@@ -1,0 +1,37 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}My Check-In Tokens – EventSync{% endblock %}
+{% block breadcrumb %}My Check-In Tokens{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 class="page-title">My Check-In Tokens</h1>
+  <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Present your QR pass or token code to the workshop volunteer at check-in.</p>
+</div>
+
+<div class="grid grid-2">
+  {% for tok in tokens %}
+  <div class="card" style="display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap;">
+    <div style="background:#fff;padding:0.6rem;border-radius:10px;width:128px;height:128px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <img src="{{ url_for('participant.token_qr_svg', token_value=tok.token_value) }}" alt="QR Code for {{ tok.token_value }}" style="width:112px;height:112px;" />
+    </div>
+    <div style="flex:1;min-width:200px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+        <span class="meta-text">{{ tok.session.event.title }}</span>
+        <span class="badge {{ 'badge-success' if tok.status == 'active' else ('badge-info' if tok.status == 'used' else 'badge-error') }}">{{ tok.status }}</span>
+      </div>
+      <h3 class="card-title" style="margin-bottom:0.35rem;">{{ tok.session.title }}</h3>
+      <div class="meta-text" style="margin-bottom:0.65rem;">{{ tok.session.session_date.strftime('%b %d, %Y') }} • {{ tok.session.venue }}</div>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <code style="background:var(--bg-secondary);border:1px solid var(--border);padding:0.4rem 0.7rem;border-radius:8px;font-size:0.9rem;font-weight:700;color:var(--orange-secondary);letter-spacing:0.04em;">{{ tok.token_value }}</code>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('{{ tok.token_value }}');window.showToast('Token copied to clipboard.', 'success');">Copy</button>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state" style="grid-column:1/-1;">
+    <p style="color:var(--text-secondary);margin:0 0 0.75rem;">You do not have any check-in tokens yet.</p>
+    <a href="{{ url_for('participant.events') }}" class="btn btn-primary btn-sm">Register for a Session</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

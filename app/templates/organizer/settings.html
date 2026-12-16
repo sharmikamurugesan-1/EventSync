@@ -1,0 +1,107 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Settings – EventSync{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+
+{% block content %}
+<h1 class="page-title" style="margin-bottom:1.25rem;">Settings &amp; Role Management</h1>
+
+<div class="grid grid-2" style="margin-bottom:1.5rem;">
+  <form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="form_type" value="profile" />
+    <h2 class="section-title" style="margin-bottom:1rem;">My Profile</h2>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" value="{{ current_user.email }}" class="form-control" disabled />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" value="{{ current_user.phone or '' }}" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save Profile</button>
+  </form>
+
+  <form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="form_type" value="password" />
+    <h2 class="section-title" style="margin-bottom:1rem;">Change Password</h2>
+    <div class="form-group">
+      <label class="form-label">Current Password</label>
+      <input type="password" name="current_password" class="form-control" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">New Password (min 8 chars)</label>
+      <input type="password" name="new_password" class="form-control" minlength="8" required />
+    </div>
+    <button type="submit" class="btn btn-secondary">Update Password</button>
+  </form>
+</div>
+
+<form method="POST" class="card" style="margin-bottom:1.5rem;">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" name="form_type" value="workspace" />
+  <h2 class="section-title" style="margin-bottom:1rem;">Workspace Configuration</h2>
+  <div class="grid grid-3">
+    <div class="form-group">
+      <label class="form-label">Application Name</label>
+      <input type="text" name="app_name" value="{{ settings.get('app_name', 'EventSync') }}" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Timezone</label>
+      <input type="text" name="timezone" value="{{ settings.get('timezone', 'Asia/Kolkata') }}" class="form-control" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Default Session Capacity</label>
+      <input type="number" name="default_session_capacity" value="{{ settings.get('default_session_capacity', '40') }}" class="form-control" min="1" />
+    </div>
+  </div>
+  <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin:0.5rem 0 1.25rem;">
+    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;color:var(--text-secondary);">
+      <input type="checkbox" name="allow_public_registration" {{ 'checked' if settings.get('allow_public_registration', 'true') == 'true' }} />
+      Allow Public Participant Registration
+    </label>
+    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;color:var(--text-secondary);">
+      <input type="checkbox" name="enforce_checkin_window" {{ 'checked' if settings.get('enforce_checkin_window', 'false') == 'true' }} />
+      Enforce Check-In Open/Close Window
+    </label>
+  </div>
+  <button type="submit" class="btn btn-primary">Save Workspace Settings</button>
+</form>
+
+<!-- Controlled Role Assignment -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);">
+    <h2 class="section-title">Controlled Role Assignment</h2>
+    <div class="meta-text">Only authorized organizers can promote participants to volunteer or organizer roles.</div>
+  </div>
+  <div class="table-wrap" style="border:none;border-radius:0;">
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Email</th><th>Current Role</th><th>Assign Role</th></tr></thead>
+      <tbody>
+        {% for u in users_list %}
+        <tr>
+          <td><strong>{{ u.full_name }}</strong><div class="meta-text">{{ u.public_id }}</div></td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge badge-orange">{{ u.role_name }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('organizer.assign_user_role', user_id=u.id) }}" style="display:flex;gap:0.5rem;align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <select name="role_name" class="form-select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;">
+                {% for r in roles_list %}
+                  <option value="{{ r.name }}" {{ 'selected' if u.role_name == r.name }}>{{ r.name|title }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

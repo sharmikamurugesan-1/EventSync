@@ -1,0 +1,71 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}{{ event.title }} – EventSync{% endblock %}
+{% block breadcrumb %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <div>
+    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+      <span class="badge badge-orange">{{ event.category }}</span>
+      <span class="badge badge-muted">{{ event.event_code }}</span>
+      <span class="badge {{ 'badge-success' if event.status == 'registration_open' else 'badge-muted' }}">{{ event.status.replace('_', ' ') }}</span>
+    </div>
+    <h1 class="page-title">{{ event.title }}</h1>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a href="{{ url_for('organizer.create_session', event_id=event.id) }}" class="btn btn-primary">+ Add Session</a>
+    <a href="{{ url_for('organizer.edit_event', event_id=event.id) }}" class="btn btn-secondary">Edit Event</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <p style="color:var(--text-secondary);margin:0 0 1.25rem;">{{ event.description }}</p>
+  <div class="grid grid-4">
+    <div class="card-elevated"><div class="meta-text">Schedule</div><strong>{{ event.start_date.strftime('%b %d') }} – {{ event.end_date.strftime('%b %d, %Y') }}</strong></div>
+    <div class="card-elevated"><div class="meta-text">Venue &amp; Location</div><strong>{{ event.venue }}, {{ event.location }}</strong></div>
+    <div class="card-elevated"><div class="meta-text">Registrations</div><strong>{{ event.confirmed_registrations_count }} / {{ event.capacity }}</strong></div>
+    <div class="card-elevated"><div class="meta-text">Sessions</div><strong>{{ sessions|length }}</strong></div>
+  </div>
+</div>
+
+<h2 class="section-title" style="margin-bottom:0.85rem;">Sessions</h2>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Date &amp; Time</th>
+        <th>Venue</th>
+        <th>Volunteer</th>
+        <th>Registered / Cap</th>
+        <th>Checked In</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ses in sessions %}
+      <tr>
+        <td><span class="meta-text">{{ ses.session_code }}</span></td>
+        <td><strong>{{ ses.title }}</strong></td>
+        <td>{{ ses.session_date.strftime('%b %d') }} • {{ ses.start_time.strftime('%I:%M %p') }}–{{ ses.end_time.strftime('%I:%M %p') }}</td>
+        <td>{{ ses.venue }}</td>
+        <td>{{ ses.assigned_volunteer.full_name if ses.assigned_volunteer else 'Unassigned' }}</td>
+        <td>{{ ses.registered_count }} / {{ ses.max_capacity }}</td>
+        <td>{{ ses.checked_in_count }} ({{ ses.attendance_percentage }}%)</td>
+        <td><span class="badge badge-orange">{{ ses.status.replace('_', ' ') }}</span></td>
+        <td>
+          <div style="display:flex;gap:0.35rem;">
+            <a href="{{ url_for('organizer.session_detail', session_id=ses.id) }}" class="btn btn-secondary btn-sm">Details</a>
+            <a href="{{ url_for('organizer.edit_session', session_id=ses.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:2rem;">No sessions created for this event yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Explore Events – EventSync{% endblock %}
+{% block body %}
+{% include "public/partials/navbar.html" %}
+
+<section style="padding:3rem 0 4rem;">
+  <div class="container">
+    <div style="margin-bottom:2rem;">
+      <span class="badge badge-orange" style="margin-bottom:0.6rem;">Public Catalog</span>
+      <h1 class="page-title">Explore Workshops &amp; Events</h1>
+      <p style="color:var(--text-secondary);margin-top:0.35rem;">Browse published workshops, inspect session capacities, and register with your EventSync account.</p>
+    </div>
+
+    <form method="GET" action="{{ url_for('public.events_list') }}" class="card" style="margin-bottom:1.75rem;display:flex;flex-wrap:wrap;gap:0.85rem;align-items:flex-end;">
+      <div style="flex:2;min-width:220px;">
+        <label class="form-label">Search</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search title, venue, or location..." />
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat }}" {{ 'selected' if selected_category == cat }}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All Statuses</option>
+          <option value="registration_open" {{ 'selected' if selected_status == 'registration_open' }}>Registration Open</option>
+          <option value="published" {{ 'selected' if selected_status == 'published' }}>Published</option>
+          <option value="registration_closed" {{ 'selected' if selected_status == 'registration_closed' }}>Registration Closed</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{{ url_for('public.events_list') }}" class="btn btn-secondary">Reset</a>
+    </form>
+
+    <div class="grid grid-3">
+      {% for ev in events %}
+      <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+            <span class="badge badge-orange">{{ ev.category }}</span>
+            <span class="badge {{ 'badge-success' if ev.status == 'registration_open' else 'badge-muted' }}">{{ ev.status.replace('_', ' ') }}</span>
+          </div>
+          <h3 class="card-title" style="font-size:1.1rem;margin-bottom:0.5rem;">{{ ev.title }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.85rem;margin:0 0 1rem;">{{ ev.description[:140] }}{{ '...' if ev.description|length > 140 }}</p>
+        </div>
+        <div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;">
+            <div><strong style="color:var(--text-primary);">Date:</strong> {{ ev.start_date.strftime('%b %d, %Y') }}</div>
+            <div><strong style="color:var(--text-primary);">Venue:</strong> {{ ev.venue }}, {{ ev.location }}</div>
+            <div><strong style="color:var(--text-primary);">Sessions:</strong> {{ ev.session_count }} • {{ ev.remaining_capacity }} seats left</div>
+          </div>
+          <a href="{{ url_for('public.event_detail', event_id=ev.id) }}" class="btn btn-primary" style="width:100%;">View Event &amp; Sessions</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon"><i data-lucide="calendar-x" style="width:22px;height:22px;"></i></div>
+        <h3 class="card-title">No matching events found</h3>
+        <p style="color:var(--text-secondary);margin:0.4rem 0 0;">Try clearing your filters or search query.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

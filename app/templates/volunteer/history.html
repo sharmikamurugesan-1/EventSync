@@ -1,0 +1,54 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Recent Check-Ins – EventSync{% endblock %}
+{% block breadcrumb %}Recent Check-Ins{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <h1 class="page-title">Check-In Activity History</h1>
+  <form method="GET" style="display:flex;gap:0.5rem;">
+    <select name="result" class="form-select" onchange="this.form.submit()">
+      <option value="">All Attempts</option>
+      <option value="success" {{ 'selected' if result_filter == 'success' }}>Accepted</option>
+      <option value="rejected" {{ 'selected' if result_filter == 'rejected' }}>Rejected</option>
+    </select>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-bottom:1.5rem;">
+  <table class="data-table">
+    <thead><tr><th>Attendance Code</th><th>Participant</th><th>Session</th><th>Timestamp</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for rec in records %}
+      <tr>
+        <td><span class="meta-text">{{ rec.attendance_code }}</span></td>
+        <td><strong>{{ rec.participant.full_name }}</strong></td>
+        <td>{{ rec.session.title }}</td>
+        <td>{{ rec.checked_in_at | local_dt('%b %d, %Y %I:%M %p') }}</td>
+        <td><span class="badge badge-success">{{ rec.status.replace('_', ' ') }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:2rem;">No check-ins recorded by you yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title" style="margin-bottom:0.75rem;">Verification Attempts Log</h2>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Action</th><th>Token / Entity</th><th>Result</th><th>Timestamp</th></tr></thead>
+    <tbody>
+      {% for a in attempts %}
+      <tr>
+        <td><strong>{{ a.action.replace('_', ' ') }}</strong></td>
+        <td><span class="meta-text">{{ a.entity_id }}</span></td>
+        <td><span class="badge {{ 'badge-success' if a.result == 'success' else 'badge-error' }}">{{ a.result }}</span></td>
+        <td>{{ a.created_at | local_dt('%b %d, %I:%M:%S %p') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem;">No attempts logged.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

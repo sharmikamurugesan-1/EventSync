@@ -1,0 +1,49 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Registrations – EventSync{% endblock %}
+{% block breadcrumb %}Registrations{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 class="page-title">All Registrations</h1>
+  <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Track participant registrations across all events and sessions.</p>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" class="form-control" style="flex:2;min-width:200px;" placeholder="Registration code, participant, or event..." />
+  <select name="status" class="form-select" style="flex:1;min-width:150px;">
+    <option value="">All Statuses</option>
+    {% for st in ['confirmed', 'pending', 'waitlisted', 'cancelled', 'rejected'] %}
+      <option value="{{ st }}" {{ 'selected' if selected_status == st }}>{{ st|title }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('organizer.registrations') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Reg Code</th><th>Participant</th><th>Event</th><th>Session</th><th>Registered At</th><th>Status</th><th>Check-In</th></tr></thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr>
+        <td><span class="meta-text">{{ r.registration_code }}</span></td>
+        <td><a href="{{ url_for('organizer.participant_detail', user_id=r.participant_id) }}" style="font-weight:600;">{{ r.participant.full_name }}</a></td>
+        <td>{{ r.event.title }}</td>
+        <td>{{ r.session.title }}</td>
+        <td>{{ r.registered_at | local_dt('%b %d, %I:%M %p') }}</td>
+        <td><span class="badge {{ 'badge-success' if r.status == 'confirmed' else 'badge-muted' }}">{{ r.status }}</span></td>
+        <td>
+          {% if r.attendance_record %}
+            <span class="badge badge-success">Checked In</span>
+          {% else %}
+            <span class="badge badge-warning">Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No registrations found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

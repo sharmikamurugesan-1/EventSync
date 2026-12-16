@@ -1,0 +1,288 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Organizer Overview – EventSync{% endblock %}
+{% block breadcrumb %}Organizer Overview{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 class="page-title">Organizer Operations Overview</h1>
+    <p style="color:var(--text-secondary);margin:0.25rem 0 0;">Real-time workshop metrics, registrations, and attendance analytics.</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+    <a href="{{ url_for('organizer.create_event') }}" class="btn btn-primary">
+      <i data-lucide="plus" style="width:16px;height:16px;"></i> Create Event
+    </a>
+    <a href="{{ url_for('organizer.live_attendance') }}" class="btn btn-secondary">
+      <i data-lucide="activity" style="width:16px;height:16px;color:var(--success);"></i> Live Attendance
+    </a>
+  </div>
+</div>
+
+<!-- 6 KPI Cards -->
+<div class="grid grid-kpi" style="margin-bottom:1.5rem;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Total Events</span>
+      <i data-lucide="calendar-days" style="width:17px;height:17px;color:var(--red-primary);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;">{{ stats.total_events }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">Managed workshops</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Total Registrations</span>
+      <i data-lucide="ticket" style="width:17px;height:17px;color:var(--orange-accent);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;">{{ stats.total_registrations }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">Confirmed seats</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Checked-In</span>
+      <i data-lucide="user-check" style="width:17px;height:17px;color:var(--success);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;color:var(--success);">{{ stats.checked_in }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">{{ stats.attendance_rate }}% attendance rate</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Pending Check-Ins</span>
+      <i data-lucide="clock" style="width:17px;height:17px;color:var(--warning);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;color:var(--warning);">{{ stats.pending_checkins }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">Awaiting arrival</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Available Seats</span>
+      <i data-lucide="armchair" style="width:17px;height:17px;color:var(--info);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;">{{ stats.available_seats }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">Out of {{ stats.total_capacity }} total</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+      <span class="meta-text">Active Sessions</span>
+      <i data-lucide="layers" style="width:17px;height:17px;color:var(--orange-secondary);"></i>
+    </div>
+    <div style="font-size:1.75rem;font-weight:800;">{{ stats.active_sessions }}</div>
+    <div class="meta-text" style="margin-top:0.25rem;">Scheduled or open</div>
+  </div>
+</div>
+
+<!-- Analytics Charts -->
+<div class="grid grid-2" style="margin-bottom:1.5rem;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:0.5rem;flex-wrap:wrap;">
+      <div>
+        <h2 class="section-title">Daily Registrations &amp; Attendance</h2>
+        <div class="meta-text">Actual database records over selected range</div>
+      </div>
+      <select id="analyticsRange" class="form-select" style="width:auto;padding:0.35rem 0.7rem;font-size:0.8rem;">
+        <option value="7">Last 7 days</option>
+        <option value="14" selected>Last 14 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+    </div>
+    <div style="height:250px;position:relative;">
+      <canvas id="dailyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="margin-bottom:1rem;">
+      <h2 class="section-title">Session-Wise Comparison</h2>
+      <div class="meta-text">Registered vs Checked-In per session</div>
+    </div>
+    <div style="height:250px;position:relative;">
+      <canvas id="sessionChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Upcoming Events & Recent Activity + System Status -->
+<div class="grid grid-3" style="margin-bottom:1.5rem;grid-template-columns:2fr 1fr;">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1.1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+      <h2 class="section-title">Upcoming &amp; Active Events</h2>
+      <a href="{{ url_for('organizer.events') }}" class="btn btn-ghost btn-sm">View All</a>
+    </div>
+    <div class="table-wrap" style="border:none;border-radius:0;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Sessions</th>
+            <th>Reg / Cap</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in upcoming_events %}
+          <tr>
+            <td><strong>{{ ev.title }}</strong><div class="meta-text">{{ ev.event_code }}</div></td>
+            <td>{{ ev.start_date.strftime('%b %d, %Y') }}</td>
+            <td>{{ ev.location }}</td>
+            <td>{{ ev.session_count }}</td>
+            <td>{{ ev.confirmed_registrations_count }} / {{ ev.capacity }}</td>
+            <td><span class="badge {{ 'badge-success' if ev.status == 'registration_open' else 'badge-muted' }}">{{ ev.status.replace('_', ' ') }}</span></td>
+            <td>
+              <div style="display:flex;gap:0.35rem;">
+                <a href="{{ url_for('organizer.event_detail', event_id=ev.id) }}" class="btn btn-secondary btn-sm">View</a>
+                <a href="{{ url_for('organizer.edit_event', event_id=ev.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('organizer.delete_event', event_id=ev.id) }}" onsubmit="return confirmAction(this, 'Delete Event', 'Delete {{ ev.title }} and all its sessions?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-danger btn-sm">Del</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">No events yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <!-- System Status -->
+    <div class="card">
+      <h2 class="section-title" style="margin-bottom:0.85rem;">System Status</h2>
+      <div style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.84rem;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Database Connection</span>
+          <span class="badge {{ 'badge-success' if system_status.database == 'Connected' else 'badge-error' }}">{{ system_status.database }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Application Status</span>
+          <span class="badge badge-success">{{ system_status.app_status }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Last Refresh</span>
+          <span class="meta-text">{{ system_status.last_refresh | local_dt('%I:%M:%S %p') }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Active Session</span>
+          <span class="meta-text">{{ system_status.session_user }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card" style="flex:1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+        <h2 class="section-title">Recent Activity</h2>
+        <a href="{{ url_for('organizer.audit_logs') }}" class="meta-text" style="color:var(--orange-secondary);">Audit Logs →</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for log in recent_activity %}
+        <div style="padding:0.6rem 0.75rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <strong style="font-size:0.8rem;">{{ log.action.replace('_', ' ') }}</strong>
+            <span class="badge {{ 'badge-success' if log.result == 'success' else 'badge-error' }}" style="font-size:0.65rem;">{{ log.result }}</span>
+          </div>
+          <div class="meta-text" style="margin-top:0.2rem;">
+            {{ log.user.full_name if log.user else 'System' }} • {{ log.created_at | local_dt('%b %d, %I:%M %p') }}
+          </div>
+        </div>
+        {% else %}
+        <p class="meta-text">No recent activity logged.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const initialChartData = {{ chart_data | tojson }};
+let dailyChartInstance = null;
+let sessionChartInstance = null;
+
+function renderCharts(data) {
+  if (!window.Chart) return;
+  const ctx1 = document.getElementById("dailyChart");
+  const ctx2 = document.getElementById("sessionChart");
+
+  if (dailyChartInstance) dailyChartInstance.destroy();
+  if (sessionChartInstance) sessionChartInstance.destroy();
+
+  dailyChartInstance = new Chart(ctx1, {
+    type: "line",
+    data: {
+      labels: data.labels,
+      datasets: [
+        {
+          label: "Registrations",
+          data: data.registrations,
+          borderColor: "#FF7A18",
+          backgroundColor: "rgba(255,122,24,0.14)",
+          tension: 0.35,
+          fill: true,
+        },
+        {
+          label: "Attendance",
+          data: data.attendance,
+          borderColor: "#E53935",
+          backgroundColor: "rgba(229,57,53,0.14)",
+          tension: 0.35,
+          fill: true,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#A1A1AA" } } },
+      scales: {
+        x: { ticks: { color: "#71717A" }, grid: { color: "#2A2A2A" } },
+        y: { beginAtZero: true, ticks: { color: "#71717A", precision: 0 }, grid: { color: "#2A2A2A" } }
+      }
+    }
+  });
+
+  sessionChartInstance = new Chart(ctx2, {
+    type: "bar",
+    data: {
+      labels: data.session_labels,
+      datasets: [
+        { label: "Registered", data: data.session_registered, backgroundColor: "#FF7A18", borderRadius: 6 },
+        { label: "Checked In", data: data.session_checked_in, backgroundColor: "#22C55E", borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: "#A1A1AA" } } },
+      scales: {
+        x: { ticks: { color: "#71717A" }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: "#71717A", precision: 0 }, grid: { color: "#2A2A2A" } }
+      }
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => renderCharts(initialChartData), 150);
+  const rangeSelect = document.getElementById("analyticsRange");
+  if (rangeSelect) {
+    rangeSelect.addEventListener("change", async () => {
+      const res = await fetch(`/api/organizer/analytics?days=${rangeSelect.value}`);
+      if (res.ok) {
+        const data = await res.json();
+        renderCharts(data);
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

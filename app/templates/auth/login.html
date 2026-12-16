@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Login – EventSync{% endblock %}
+{% block body %}
+{% include "public/partials/navbar.html" %}
+<div style="min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:radial-gradient(circle at 20% 20%,rgba(229,57,53,0.14),transparent 45%),var(--bg-primary);">
+  <div style="width:100%;max-width:440px;">
+    <div class="card" style="padding:2rem;">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <div class="brand-mark" style="margin:0 auto 0.85rem;"><i data-lucide="lock" style="width:18px;height:18px;"></i></div>
+        <h1 class="page-title" style="font-size:1.65rem;">Welcome Back</h1>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin:0.35rem 0 0;">Sign in to your EventSync workspace</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" data-prevent-double="true">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input type="email" id="email" name="email" value="{{ email or '' }}" class="form-control" placeholder="you@example.com" required autofocus />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div style="position:relative;">
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required style="padding-right:2.75rem;" />
+            <button type="button" onclick="togglePw('password', this)" class="btn btn-ghost btn-sm" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:0.35rem;" aria-label="Toggle password visibility">
+              <i data-lucide="eye" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;font-size:0.82rem;">
+          <label style="display:flex;align-items:center;gap:0.45rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" name="remember" /> Remember me
+          </label>
+          <a href="{{ url_for('auth.forgot_password') }}" style="color:var(--orange-secondary);">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <p style="text-align:center;color:var(--text-secondary);font-size:0.84rem;margin:1.25rem 0 0;">
+        New participant? <a href="{{ url_for('auth.register') }}" style="color:var(--orange-accent);font-weight:600;">Create an account</a>
+      </p>
+    </div>
+
+    <!-- Local Dev Demo Credentials -->
+    <div class="card" style="margin-top:1rem;padding:1rem;background:var(--bg-secondary);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <span style="font-size:0.78rem;font-weight:600;color:var(--text-secondary);">Local Demo Accounts</span>
+        <span class="badge badge-muted">Dev Only</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.76rem;color:var(--text-muted);">
+        <div><strong style="color:var(--red-primary);">Organizer:</strong> organizer1@eventsync.local / Organizer@123</div>
+        <div><strong style="color:var(--orange-accent);">Volunteer:</strong> volunteer1@eventsync.local / Volunteer@123</div>
+        <div><strong style="color:var(--success);">Participant:</strong> participant1@eventsync.local / Participant@123</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+</script>
+{% endblock %}

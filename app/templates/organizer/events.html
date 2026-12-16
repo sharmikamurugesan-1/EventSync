@@ -1,0 +1,107 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Events – EventSync{% endblock %}
+{% block breadcrumb %}Events{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 class="page-title">Event Management</h1>
+    <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Create, publish, and monitor workshops.</p>
+  </div>
+  <a href="{{ url_for('organizer.create_event') }}" class="btn btn-primary">
+    <i data-lucide="plus" style="width:16px;height:16px;"></i> Create Event
+  </a>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;">
+  <div style="flex:2;min-width:200px;">
+    <label class="form-label">Search</label>
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Event title, code, venue..." />
+  </div>
+  <div style="flex:1;min-width:140px;">
+    <label class="form-label">Category</label>
+    <select name="category" class="form-select">
+      <option value="">All</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {{ 'selected' if selected_category == cat }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:1;min-width:150px;">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      <option value="">All</option>
+      {% for st in ['draft', 'published', 'registration_open', 'registration_closed', 'completed', 'cancelled'] %}
+        <option value="{{ st }}" {{ 'selected' if selected_status == st }}>{{ st.replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:1;min-width:140px;">
+    <label class="form-label">Date</label>
+    <input type="date" name="date" value="{{ date_filter }}" class="form-control" />
+  </div>
+  <div style="flex:1;min-width:130px;">
+    <label class="form-label">Sort</label>
+    <select name="sort" class="form-select">
+      <option value="date_asc" {{ 'selected' if sort == 'date_asc' }}>Date (Asc)</option>
+      <option value="date_desc" {{ 'selected' if sort == 'date_desc' }}>Date (Desc)</option>
+      <option value="title" {{ 'selected' if sort == 'title' }}>Title</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Apply</button>
+  <a href="{{ url_for('organizer.events') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Event ID</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th>Venue</th>
+        <th>Organizer</th>
+        <th>Reg / Cap</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ev in events %}
+      <tr>
+        <td><span class="meta-text">{{ ev.event_code }}</span></td>
+        <td><a href="{{ url_for('organizer.event_detail', event_id=ev.id) }}" style="font-weight:600;color:var(--text-primary);">{{ ev.title }}</a></td>
+        <td><span class="badge badge-orange">{{ ev.category }}</span></td>
+        <td>{{ ev.start_date.strftime('%b %d, %Y') }}</td>
+        <td>{{ ev.venue }}</td>
+        <td>{{ ev.organizer.full_name if ev.organizer else '—' }}</td>
+        <td>{{ ev.confirmed_registrations_count }} / {{ ev.capacity }}</td>
+        <td><span class="badge {{ 'badge-success' if ev.status == 'registration_open' else ('badge-error' if ev.status == 'cancelled' else 'badge-muted') }}">{{ ev.status.replace('_', ' ') }}</span></td>
+        <td>
+          <div style="display:flex;gap:0.35rem;">
+            <a href="{{ url_for('organizer.event_detail', event_id=ev.id) }}" class="btn btn-secondary btn-sm">View</a>
+            <a href="{{ url_for('organizer.edit_event', event_id=ev.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="{{ url_for('organizer.create_session', event_id=ev.id) }}" class="btn btn-ghost btn-sm">+ Session</a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No events found matching your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<div style="display:flex;justify-content:center;gap:0.5rem;margin-top:1.25rem;">
+  {% if pagination.has_prev %}
+    <a href="{{ url_for('organizer.events', page=pagination.prev_num, q=q, category=selected_category, status=selected_status, date=date_filter, sort=sort) }}" class="btn btn-secondary btn-sm">Previous</a>
+  {% endif %}
+  <span class="btn btn-ghost btn-sm">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}
+    <a href="{{ url_for('organizer.events', page=pagination.next_num, q=q, category=selected_category, status=selected_status, date=date_filter, sort=sort) }}" class="btn btn-secondary btn-sm">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

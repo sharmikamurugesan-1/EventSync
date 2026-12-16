@@ -1,0 +1,37 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}My Registrations – EventSync{% endblock %}
+{% block breadcrumb %}My Registrations{% endblock %}
+
+{% block content %}
+<h1 class="page-title" style="margin-bottom:1.25rem;">My Registrations</h1>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Reg Code</th><th>Event</th><th>Session</th><th>Date &amp; Time</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr>
+        <td><span class="meta-text">{{ r.registration_code }}</span></td>
+        <td><strong>{{ r.event.title }}</strong></td>
+        <td>{{ r.session.title }}</td>
+        <td>{{ r.session.session_date.strftime('%b %d, %Y') }} • {{ r.session.start_time.strftime('%I:%M %p') }}</td>
+        <td><span class="badge {{ 'badge-success' if r.status == 'confirmed' else 'badge-muted' }}">{{ r.status }}</span></td>
+        <td>
+          {% if r.status == 'confirmed' and not r.attendance_record %}
+            <form method="POST" action="{{ url_for('participant.cancel', reg_id=r.id) }}" onsubmit="return confirmAction(this, 'Cancel Registration', 'Cancel registration for {{ r.session.title }}?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+          {% elif r.attendance_record %}
+            <span class="badge badge-success">Checked In</span>
+          {% else %}
+            <span class="meta-text">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No registrations yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

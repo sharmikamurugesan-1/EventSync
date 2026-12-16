@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} – EventSync{% endblock %}
+{% block body %}
+{% include "public/partials/navbar.html" %}
+
+<section style="padding:2.5rem 0 4rem;">
+  <div class="container">
+    <a href="{{ url_for('public.events_list') }}" class="btn btn-ghost btn-sm" style="margin-bottom:1rem;">
+      <i data-lucide="arrow-left" style="width:16px;height:16px;"></i> Back to Events
+    </a>
+
+    <div class="card" style="padding:2rem;margin-bottom:1.75rem;background:linear-gradient(135deg,rgba(229,57,53,0.14),rgba(23,23,23,0.95));">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <span class="badge badge-orange">{{ event.category }}</span>
+          <span class="badge badge-muted">{{ event.event_code }}</span>
+        </div>
+        <span class="badge {{ 'badge-success' if event.status == 'registration_open' else 'badge-warning' }}">
+          {{ event.status.replace('_', ' ') }}
+        </span>
+      </div>
+      <h1 class="page-title" style="margin-bottom:0.75rem;">{{ event.title }}</h1>
+      <p style="color:var(--text-secondary);max-width:780px;margin:0 0 1.5rem;">{{ event.description }}</p>
+      <div class="grid grid-4" style="gap:0.85rem;">
+        <div class="card-elevated"><div class="meta-text">Dates</div><strong>{{ event.start_date.strftime('%b %d') }} – {{ event.end_date.strftime('%b %d, %Y') }}</strong></div>
+        <div class="card-elevated"><div class="meta-text">Venue</div><strong>{{ event.venue }}</strong></div>
+        <div class="card-elevated"><div class="meta-text">Location</div><strong>{{ event.location }}</strong></div>
+        <div class="card-elevated"><div class="meta-text">Capacity</div><strong>{{ event.confirmed_registrations_count }} / {{ event.capacity }} Registered</strong></div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-bottom:1rem;">Available Sessions ({{ sessions|length }})</h2>
+    <div class="grid grid-2">
+      {% for ses in sessions %}
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <span class="meta-text">{{ ses.session_code }}</span>
+            {% if ses.is_full %}
+              <span class="badge badge-error">Session Full</span>
+            {% elif ses.registration_open %}
+              <span class="badge badge-success">{{ ses.remaining_seats }} seats left</span>
+            {% else %}
+              <span class="badge badge-muted">Closed</span>
+            {% endif %}
+          </div>
+          <h3 class="card-title" style="font-size:1.05rem;margin-bottom:0.35rem;">{{ ses.title }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.84rem;margin:0 0 0.85rem;">{{ ses.description or 'Workshop session' }}</p>
+          <div style="font-size:0.82rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.25rem;">
+            <div><strong>Date:</strong> {{ ses.session_date.strftime('%b %d, %Y') }}</div>
+            <div><strong>Time:</strong> {{ ses.start_time.strftime('%I:%M %p') }} – {{ ses.end_time.strftime('%I:%M %p') }}</div>
+            <div><strong>Venue:</strong> {{ ses.venue }}</div>
+          </div>
+        </div>
+        <div>
+          {% if current_user.is_authenticated and current_user.is_participant() %}
+            {% if ses.is_full %}
+              <button type="button" class="btn btn-secondary" style="width:100%;" disabled>Session Full</button>
+            {% elif not ses.registration_open %}
+              <button type="button" class="btn btn-secondary" style="width:100%;" disabled>Registration Closed</button>
+            {% else %}
+              <a href="{{ url_for('participant.register_session', session_id=ses.id) }}" class="btn btn-primary" style="width:100%;">Register for Session</a>
+            {% endif %}
+          {% elif not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-primary" style="width:100%;">Sign In to Register</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="grid-column:1/-1;">
+        <p style="color:var(--text-secondary);margin:0;">No sessions have been added to this event yet.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

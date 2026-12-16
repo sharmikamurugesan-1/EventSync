@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Volunteer Profile – EventSync{% endblock %}
+{% block breadcrumb %}My Profile{% endblock %}
+{% block content %}
+<h1 class="page-title" style="margin-bottom:1.25rem;">Volunteer Profile &amp; Assigned Sessions</h1>
+<div class="grid grid-2" style="margin-bottom:1.5rem;">
+  <form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="form_type" value="profile" />
+    <h2 class="section-title" style="margin-bottom:1rem;">Profile Details</h2>
+    <div class="form-group"><label class="form-label">Staff ID</label><input type="text" value="{{ current_user.public_id }}" class="form-control" disabled /></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input type="text" name="full_name" value="{{ current_user.full_name }}" class="form-control" required /></div>
+    <div class="form-group"><label class="form-label">Phone</label><input type="text" name="phone" value="{{ current_user.phone or '' }}" class="form-control" /></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+  <form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <input type="hidden" name="form_type" value="password" />
+    <h2 class="section-title" style="margin-bottom:1rem;">Change Password</h2>
+    <div class="form-group"><label class="form-label">Current Password</label><input type="password" name="current_password" class="form-control" required /></div>
+    <div class="form-group"><label class="form-label">New Password</label><input type="password" name="new_password" class="form-control" minlength="8" required /></div>
+    <button type="submit" class="btn btn-secondary">Update Password</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="section-title" style="margin-bottom:0.85rem;">Assigned Sessions ({{ assigned_sessions|length }})</h2>
+  <div class="grid grid-2">
+    {% for s in assigned_sessions %}
+    <div class="card-elevated">
+      <strong>{{ s.title }}</strong>
+      <div class="meta-text">{{ s.event.title }} • {{ s.session_date.strftime('%b %d, %Y') }}</div>
+    </div>
+    {% else %}
+    <p class="meta-text">No sessions currently assigned.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

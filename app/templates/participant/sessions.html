@@ -1,0 +1,29 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}My Sessions – EventSync{% endblock %}
+{% block breadcrumb %}My Sessions{% endblock %}
+
+{% block content %}
+<h1 class="page-title" style="margin-bottom:1.25rem;">My Confirmed Sessions</h1>
+<div class="grid grid-2">
+  {% for r in registrations %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+      <span class="meta-text">{{ r.session.session_code }}</span>
+      <span class="badge {{ 'badge-success' if r.attendance_record else 'badge-orange' }}">
+        {{ 'Checked In' if r.attendance_record else 'Token Ready' }}
+      </span>
+    </div>
+    <h3 class="card-title" style="font-size:1.05rem;">{{ r.session.title }}</h3>
+    <div class="meta-text" style="margin-bottom:0.75rem;">{{ r.event.title }}</div>
+    <div style="font-size:0.84rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.25rem;margin-bottom:1rem;">
+      <div><strong>Date:</strong> {{ r.session.session_date.strftime('%b %d, %Y') }}</div>
+      <div><strong>Time:</strong> {{ r.session.start_time.strftime('%I:%M %p') }} – {{ r.session.end_time.strftime('%I:%M %p') }}</div>
+      <div><strong>Venue:</strong> {{ r.session.venue }}</div>
+    </div>
+    <a href="{{ url_for('participant.tokens') }}" class="btn btn-secondary btn-sm">View Check-In Pass</a>
+  </div>
+  {% else %}
+  <div class="empty-state" style="grid-column:1/-1;"><p style="color:var(--text-muted);margin:0;">You have no confirmed sessions.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

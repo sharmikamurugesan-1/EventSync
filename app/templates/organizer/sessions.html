@@ -1,0 +1,84 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Sessions – EventSync{% endblock %}
+{% block breadcrumb %}Sessions{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <div>
+    <h1 class="page-title">Session Management</h1>
+    <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Manage workshop sessions, capacities, and volunteer assignments.</p>
+  </div>
+  <a href="{{ url_for('organizer.create_session') }}" class="btn btn-primary">+ Create Session</a>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;">
+  <div style="flex:2;min-width:200px;">
+    <label class="form-label">Search</label>
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Session title, code, or event..." />
+  </div>
+  <div style="flex:1;min-width:180px;">
+    <label class="form-label">Event</label>
+    <select name="event_id" class="form-select">
+      <option value="">All Events</option>
+      {% for ev in all_events %}
+        <option value="{{ ev.id }}" {{ 'selected' if selected_event_id == ev.id }}>{{ ev.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:1;min-width:150px;">
+    <label class="form-label">Status</label>
+    <select name="status" class="form-select">
+      <option value="">All</option>
+      {% for st in ['scheduled', 'checkin_open', 'in_progress', 'completed', 'cancelled'] %}
+        <option value="{{ st }}" {{ 'selected' if selected_status == st }}>{{ st.replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('organizer.sessions') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Session ID</th>
+        <th>Title</th>
+        <th>Event</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Venue</th>
+        <th>Max Cap</th>
+        <th>Registered</th>
+        <th>Checked-In</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ses in sessions %}
+      <tr>
+        <td><span class="meta-text">{{ ses.session_code }}</span></td>
+        <td><a href="{{ url_for('organizer.session_detail', session_id=ses.id) }}" style="font-weight:600;">{{ ses.title }}</a></td>
+        <td>{{ ses.event.title if ses.event else '—' }}</td>
+        <td>{{ ses.session_date.strftime('%b %d, %Y') }}</td>
+        <td>{{ ses.start_time.strftime('%H:%M') }}–{{ ses.end_time.strftime('%H:%M') }}</td>
+        <td>{{ ses.venue }}</td>
+        <td>{{ ses.max_capacity }}</td>
+        <td>{{ ses.registered_count }}</td>
+        <td>{{ ses.checked_in_count }}</td>
+        <td><span class="badge {{ 'badge-success' if ses.status == 'checkin_open' else 'badge-orange' }}">{{ ses.status.replace('_', ' ') }}</span></td>
+        <td>
+          <div style="display:flex;gap:0.35rem;">
+            <a href="{{ url_for('organizer.session_detail', session_id=ses.id) }}" class="btn btn-secondary btn-sm">View</a>
+            <a href="{{ url_for('organizer.edit_session', session_id=ses.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No sessions found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

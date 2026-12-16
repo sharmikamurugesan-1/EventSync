@@ -1,0 +1,55 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Audit Logs – EventSync{% endblock %}
+{% block breadcrumb %}Audit Logs{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 class="page-title">System Audit Logs</h1>
+  <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Immutable server-generated trail of registrations, check-ins, rejections, and configuration changes.</p>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+  <input type="text" name="action" value="{{ action_filter }}" class="form-control" style="flex:2;min-width:200px;" placeholder="Filter by action (e.g., checkin, registration, event)..." />
+  <select name="result" class="form-select" style="flex:1;min-width:150px;">
+    <option value="">All Results</option>
+    <option value="success" {{ 'selected' if result_filter == 'success' }}>Success</option>
+    <option value="rejected" {{ 'selected' if result_filter == 'rejected' }}>Rejected</option>
+    <option value="error" {{ 'selected' if result_filter == 'error' }}>Error</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a href="{{ url_for('organizer.audit_logs') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Audit ID</th><th>Actor</th><th>Role</th><th>Action</th><th>Entity</th><th>Result</th><th>Timestamp (Local)</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td><span class="meta-text">{{ log.audit_code }}</span></td>
+        <td>{{ log.user.full_name if log.user else 'System' }}</td>
+        <td><span class="badge badge-muted">{{ log.actor_role }}</span></td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td><span class="meta-text">{{ log.entity_type }}:{{ log.entity_id or '—' }}</span></td>
+        <td><span class="badge {{ 'badge-success' if log.result == 'success' else 'badge-error' }}">{{ log.result }}</span></td>
+        <td>{{ log.created_at | local_dt('%b %d, %Y %I:%M:%S %p') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2.5rem;">No audit logs recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<div style="display:flex;justify-content:center;gap:0.5rem;margin-top:1.25rem;">
+  {% if pagination.has_prev %}
+    <a href="{{ url_for('organizer.audit_logs', page=pagination.prev_num, action=action_filter, result=result_filter) }}" class="btn btn-secondary btn-sm">Previous</a>
+  {% endif %}
+  <span class="btn btn-ghost btn-sm">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}
+    <a href="{{ url_for('organizer.audit_logs', page=pagination.next_num, action=action_filter, result=result_filter) }}" class="btn btn-secondary btn-sm">Next</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

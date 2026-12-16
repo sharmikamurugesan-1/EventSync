@@ -1,0 +1,39 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Browse Events – EventSync{% endblock %}
+{% block breadcrumb %}Browse Events{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 class="page-title">Browse Published Events</h1>
+  <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Select an event to view available sessions and reserve your seat.</p>
+</div>
+
+<form method="GET" class="card" style="margin-bottom:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+  <input type="text" name="q" value="{{ q }}" class="form-control" style="flex:1;min-width:220px;" placeholder="Search workshops by title or location..." />
+  <button type="submit" class="btn btn-primary">Search</button>
+  <a href="{{ url_for('participant.events') }}" class="btn btn-secondary">Reset</a>
+</form>
+
+<div class="grid grid-3">
+  {% for ev in events %}
+  <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.75rem;">
+        <span class="badge badge-orange">{{ ev.category }}</span>
+        <span class="badge {{ 'badge-success' if ev.status == 'registration_open' else 'badge-muted' }}">{{ ev.status.replace('_', ' ') }}</span>
+      </div>
+      <h3 class="card-title" style="font-size:1.08rem;margin-bottom:0.45rem;">{{ ev.title }}</h3>
+      <p style="color:var(--text-secondary);font-size:0.84rem;margin:0 0 1rem;">{{ ev.description[:130] }}{{ '...' if ev.description|length > 130 }}</p>
+    </div>
+    <div>
+      <div class="meta-text" style="margin-bottom:0.85rem;">
+        {{ ev.start_date.strftime('%b %d, %Y') }} • {{ ev.venue }} • {{ ev.remaining_capacity }} seats left
+      </div>
+      <a href="{{ url_for('public.event_detail', event_id=ev.id) }}" class="btn btn-primary" style="width:100%;">View Sessions</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state" style="grid-column:1/-1;"><p style="color:var(--text-muted);margin:0;">No published events found.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

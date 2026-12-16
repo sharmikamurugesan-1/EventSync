@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Create Participant Account – EventSync{% endblock %}
+{% block body %}
+{% include "public/partials/navbar.html" %}
+<div style="min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:radial-gradient(circle at 80% 20%,rgba(255,122,24,0.12),transparent 45%),var(--bg-primary);">
+  <div class="card" style="width:100%;max-width:460px;padding:2rem;">
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <div class="brand-mark" style="margin:0 auto 0.85rem;"><i data-lucide="user-plus" style="width:18px;height:18px;"></i></div>
+      <h1 class="page-title" style="font-size:1.65rem;">Create Participant Account</h1>
+      <p style="color:var(--text-secondary);font-size:0.86rem;margin:0.35rem 0 0;">Register for workshops and receive instant check-in tokens</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" data-prevent-double="true">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="form-group">
+        <label class="form-label" for="full_name">Full Name</label>
+        <input type="text" id="full_name" name="full_name" value="{{ full_name or '' }}" class="form-control" placeholder="Your full name" required minlength="2" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" class="form-control" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="phone">Phone Number (Optional)</label>
+        <input type="tel" id="phone" name="phone" value="{{ phone or '' }}" class="form-control" placeholder="+91 90000 00000" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password (min 8 characters)</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Create a strong password" required minlength="8" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required minlength="8" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.25rem;">Create Account</button>
+    </form>
+
+    <p style="text-align:center;color:var(--text-secondary);font-size:0.84rem;margin:1.25rem 0 0;">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="color:var(--orange-accent);font-weight:600;">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

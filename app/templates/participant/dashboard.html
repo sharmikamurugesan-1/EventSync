@@ -1,0 +1,71 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}My Dashboard – EventSync{% endblock %}
+{% block breadcrumb %}My Dashboard{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+  <div>
+    <h1 class="page-title">Welcome, {{ current_user.full_name }}</h1>
+    <p style="color:var(--text-secondary);margin:0.2rem 0 0;">Manage your workshop registrations, check-in tokens, and attendance history.</p>
+  </div>
+  <div style="display:flex;gap:0.65rem;">
+    <a href="{{ url_for('participant.events') }}" class="btn btn-primary">Browse Events</a>
+    <a href="{{ url_for('participant.tokens') }}" class="btn btn-secondary">My Check-In Tokens</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:1.5rem;">
+  <div class="card"><div class="meta-text">Total Registrations</div><div style="font-size:1.75rem;font-weight:800;">{{ stats.total_registrations }}</div></div>
+  <div class="card"><div class="meta-text">Upcoming Sessions</div><div style="font-size:1.75rem;font-weight:800;color:var(--orange-accent);">{{ stats.upcoming_sessions }}</div></div>
+  <div class="card"><div class="meta-text">Completed Sessions</div><div style="font-size:1.75rem;font-weight:800;">{{ stats.completed_sessions }}</div></div>
+  <div class="card"><div class="meta-text">Attendance Count</div><div style="font-size:1.75rem;font-weight:800;color:var(--success);">{{ stats.attendance_count }}</div></div>
+</div>
+
+<div class="grid grid-2" style="grid-template-columns:1.5fr 1fr;">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 class="section-title">Upcoming Sessions</h2>
+      <a href="{{ url_for('participant.sessions') }}" class="meta-text" style="color:var(--orange-secondary);">View All →</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      {% for r in upcoming_regs %}
+      <div class="card-elevated" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <div class="meta-text">{{ r.event.title }}</div>
+          <strong style="font-size:0.95rem;">{{ r.session.title }}</strong>
+          <div class="meta-text" style="margin-top:0.2rem;">{{ r.session.session_date.strftime('%b %d, %Y') }} • {{ r.session.start_time.strftime('%I:%M %p') }} • {{ r.session.venue }}</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <span class="badge badge-success">{{ r.status }}</span>
+          {% if r.token and r.token.status == 'active' %}
+            <a href="{{ url_for('participant.tokens') }}" class="btn btn-secondary btn-sm">View Token</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p style="color:var(--text-secondary);margin:0 0 0.75rem;">You have no upcoming sessions yet.</p>
+        <a href="{{ url_for('participant.events') }}" class="btn btn-primary btn-sm">Explore Workshops</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 class="section-title">Notifications</h2>
+      <a href="{{ url_for('participant.notifications') }}" class="meta-text" style="color:var(--orange-secondary);">All →</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.65rem;">
+      {% for n in notifications %}
+      <div style="padding:0.7rem 0.85rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:9px;">
+        <strong style="font-size:0.84rem;">{{ n.title }}</strong>
+        <p class="meta-text" style="margin:0.2rem 0 0;color:var(--text-secondary);">{{ n.message }}</p>
+      </div>
+      {% else %}
+      <p class="meta-text">No notifications.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

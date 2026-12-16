@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+{% block title %}EventSync – Live Workshop Check-In & Attendance Management{% endblock %}
+{% block body %}
+{% include "public/partials/navbar.html" %}
+
+<!-- Section 2: Hero -->
+<section class="hero-section">
+  <div class="container">
+    <div class="grid grid-2" style="align-items:center;gap:2.5rem;">
+      <div>
+        <div class="badge badge-orange" style="margin-bottom:1.1rem;">
+          <i data-lucide="sparkles" style="width:13px;height:13px;"></i>
+          <span>Centralized Workshop Operations</span>
+        </div>
+        <h1 class="hero-title" style="margin-bottom:1.15rem;">
+          Every Workshop. Every Check-In. <span class="text-gradient-brand">One Seamless Experience.</span>
+        </h1>
+        <p style="font-size:1.05rem;color:var(--text-secondary);max-width:540px;margin:0 0 1.75rem;">
+          Organize workshops, simplify registrations and manage attendance with a smarter event management platform.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-bottom:2rem;">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+            <span>Get Started</span>
+            <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+          </a>
+          <a href="{{ url_for('public.events_list') }}" class="btn btn-secondary btn-lg">
+            <i data-lucide="compass" style="width:18px;height:18px;"></i>
+            <span>Explore Workshops</span>
+          </a>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1.5rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+          <div>
+            <div style="font-size:1.35rem;font-weight:800;">12+</div>
+            <div class="meta-text">Events (Demo)</div>
+          </div>
+          <div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--orange-accent);">486</div>
+            <div class="meta-text">Registrations (Demo)</div>
+          </div>
+          <div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--success);">128</div>
+            <div class="meta-text">Check-ins (Demo)</div>
+          </div>
+          <div>
+            <div style="font-size:1.35rem;font-weight:800;color:var(--red-primary);">Real-time</div>
+            <div class="meta-text">Attendance Tracking</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Dashboard Preview Card -->
+      <div class="card" style="background:linear-gradient(165deg,#171717 0%,#101010 100%);border-color:#2f2f35;padding:1.35rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-bottom:0.85rem;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:0.55rem;">
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--red-primary);"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--orange-accent);"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:var(--success);"></span>
+            <span class="meta-text" style="margin-left:0.4rem;">EventSync Live Operations Preview</span>
+          </div>
+          <span class="badge badge-success">Demo Preview</span>
+        </div>
+
+        <div class="grid grid-2" style="gap:0.75rem;margin-bottom:1rem;">
+          <div class="card-elevated" style="padding:0.9rem;">
+            <div class="meta-text">Active Sessions</div>
+            <div style="font-size:1.4rem;font-weight:800;margin-top:0.2rem;">12</div>
+            <div class="meta-text" style="color:var(--orange-secondary);">Capacity enforced</div>
+          </div>
+          <div class="card-elevated" style="padding:0.9rem;">
+            <div class="meta-text">Check-In Rate</div>
+            <div style="font-size:1.4rem;font-weight:800;margin-top:0.2rem;color:var(--success);">94.2%</div>
+            <div class="meta-text">Zero duplicate scans</div>
+          </div>
+        </div>
+
+        <div class="card-elevated" style="padding:0.95rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+            <span style="font-size:0.82rem;font-weight:600;">Digital Skills Workshop – Hall A</span>
+            <span class="badge badge-orange">38 / 40 Seats</span>
+          </div>
+          <div class="progress-track" style="margin-bottom:0.85rem;">
+            <div class="progress-fill" style="width:95%;"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.78rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0.65rem;background:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
+              <span>EVS-8F4K-9M2P • Ananya S.</span>
+              <span class="badge badge-success">Checked In</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0.65rem;background:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
+              <span>EVS-3A9L-1Q7R • Dev P.</span>
+              <span class="badge badge-error">Duplicate Blocked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Platform Highlights -->
+<section id="features" style="padding:4.5rem 0;background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div style="max-width:620px;margin-bottom:2.25rem;">
+      <span class="badge badge-orange" style="margin-bottom:0.65rem;">Core Capabilities</span>
+      <h2 class="page-title">Built for Reliable Workshop Execution</h2>
+      <p style="color:var(--text-secondary);margin-top:0.5rem;">Every workflow from event publishing to volunteer gate check-in is backed by transactional validation.</p>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card card-hover">
+        <div class="brand-mark" style="margin-bottom:1rem;"><i data-lucide="calendar-cog" style="width:18px;height:18px;"></i></div>
+        <h3 class="card-title" style="margin-bottom:0.45rem;">Smart Event Management</h3>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin:0;">Create multi-session workshops, manage status transitions, and assign volunteers per session.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="brand-mark" style="margin-bottom:1rem;background:linear-gradient(135deg,#FF7A18,#FF9F43);"><i data-lucide="user-check" style="width:18px;height:18px;"></i></div>
+        <h3 class="card-title" style="margin-bottom:0.45rem;">Easy Participant Registration</h3>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin:0;">Atomic seat reservation prevents overbooking and issues unique check-in tokens instantly.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="brand-mark" style="margin-bottom:1rem;"><i data-lucide="shield-check" style="width:18px;height:18px;"></i></div>
+        <h3 class="card-title" style="margin-bottom:0.45rem;">Secure Session Check-In</h3>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin:0;">Volunteers verify QR or opaque tokens in seconds with strict duplicate check-in prevention.</p>
+      </div>
+      <div class="card card-hover">
+        <div class="brand-mark" style="margin-bottom:1rem;background:linear-gradient(135deg,#22C55E,#16A34A);"><i data-lucide="activity" style="width:18px;height:18px;"></i></div>
+        <h3 class="card-title" style="margin-bottom:0.45rem;">Attendance Monitoring</h3>
+        <p style="color:var(--text-secondary);font-size:0.86rem;margin:0;">Monitor live check-in progress across sessions, export CSV reports, and inspect immutable audit logs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: How EventSync Works -->
+<section style="padding:4.5rem 0;">
+  <div class="container">
+    <div style="text-align:center;max-width:600px;margin:0 auto 2.5rem;">
+      <span class="badge badge-muted" style="margin-bottom:0.65rem;">4-Step Workflow</span>
+      <h2 class="page-title">How EventSync Works</h2>
+    </div>
+    <div class="timeline-grid">
+      <div class="card">
+        <div class="badge badge-orange" style="margin-bottom:0.75rem;">Step 01</div>
+        <h3 class="card-title" style="margin-bottom:0.4rem;">Organizer Creates Event</h3>
+        <p style="color:var(--text-secondary);font-size:0.85rem;margin:0;">Define event details, configure sessions, set seat capacities, and assign check-in staff.</p>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange" style="margin-bottom:0.75rem;">Step 02</div>
+        <h3 class="card-title" style="margin-bottom:0.4rem;">Participant Registers</h3>
+        <p style="color:var(--text-secondary);font-size:0.85rem;margin:0;">Participants browse open workshops and reserve seats with backend capacity enforcement.</p>
+      </div>
+      <div class="card">
+        <div class="badge badge-orange" style="margin-bottom:0.75rem;">Step 03</div>
+        <h3 class="card-title" style="margin-bottom:0.4rem;">Receives Session Token</h3>
+        <p style="color:var(--text-secondary);font-size:0.85rem;margin:0;">Each confirmed registration receives a cryptographic check-in token and QR pass.</p>
+      </div>
+      <div class="card">
+        <div class="badge badge-success" style="margin-bottom:0.75rem;">Step 04</div>
+        <h3 class="card-title" style="margin-bottom:0.4rem;">Volunteer Validates Check-In</h3>
+        <p style="color:var(--text-secondary);font-size:0.85rem;margin:0;">Staff scan or enter the token at the desk, recording attendance atomically without duplicates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Upcoming Events -->
+<section style="padding:4.5rem 0;background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+      <div>
+        <span class="badge badge-orange" style="margin-bottom:0.65rem;">Live Catalog</span>
+        <h2 class="page-title">Upcoming Workshops &amp; Events</h2>
+      </div>
+      <a href="{{ url_for('public.events_list') }}" class="btn btn-secondary">View All Events</a>
+    </div>
+
+    <div class="grid grid-3">
+      {% for ev in upcoming_events %}
+      <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="height:120px;border-radius:10px;background:linear-gradient(135deg,rgba(229,57,53,0.22),rgba(255,122,24,0.14));border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:1rem;margin-bottom:1rem;">
+            <span class="badge badge-orange">{{ ev.category }}</span>
+            <span class="badge {{ 'badge-success' if ev.status == 'registration_open' else 'badge-muted' }}">{{ ev.status.replace('_', ' ') }}</span>
+          </div>
+          <h3 class="card-title" style="font-size:1.08rem;margin-bottom:0.45rem;">{{ ev.title }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.84rem;margin:0 0 1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            {{ ev.description }}
+          </p>
+        </div>
+        <div>
+          <div style="display:flex;flex-direction:column;gap:0.35rem;font-size:0.8rem;color:var(--text-secondary);margin-bottom:1rem;">
+            <div style="display:flex;align-items:center;gap:0.45rem;"><i data-lucide="calendar" style="width:14px;height:14px;color:var(--orange-accent);"></i>{{ ev.start_date.strftime('%b %d, %Y') }}</div>
+            <div style="display:flex;align-items:center;gap:0.45rem;"><i data-lucide="map-pin" style="width:14px;height:14px;color:var(--red-primary);"></i>{{ ev.venue }}, {{ ev.location }}</div>
+            <div style="display:flex;align-items:center;gap:0.45rem;"><i data-lucide="users" style="width:14px;height:14px;color:var(--success);"></i>{{ ev.remaining_capacity }} of {{ ev.capacity }} seats available</div>
+          </div>
+          <a href="{{ url_for('public.event_detail', event_id=ev.id) }}" class="btn btn-secondary" style="width:100%;">View Details</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state" style="grid-column:1/-1;">
+        <p style="color:var(--text-secondary);margin:0;">No upcoming events are currently published.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Section 6: Platform Benefits & Section 7: Demo Statistics -->
+<section id="about" style="padding:4.5rem 0;">
+  <div class="container">
+    <div class="grid grid-2" style="gap:2rem;align-items:center;">
+      <div>
+        <span class="badge badge-orange" style="margin-bottom:0.65rem;">Why EventSync</span>
+        <h2 class="page-title" style="margin-bottom:1rem;">Engineered for Accuracy &amp; Accountability</h2>
+        <div class="grid grid-2" style="gap:0.85rem;">
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Centralized Management</strong><p class="meta-text" style="margin:0.3rem 0 0;">Events, sessions, and staff in one workspace.</p></div>
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Faster Check-In</strong><p class="meta-text" style="margin:0.3rem 0 0;">Sub-second token verification for volunteers.</p></div>
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Duplicate Prevention</strong><p class="meta-text" style="margin:0.3rem 0 0;">Database unique constraints block double scans.</p></div>
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Capacity Enforcement</strong><p class="meta-text" style="margin:0.3rem 0 0;">Transactional seat locks under concurrent load.</p></div>
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Accurate Records</strong><p class="meta-text" style="margin:0.3rem 0 0;">UTC-normalized timestamps and CSV exports.</p></div>
+          <div class="card-elevated"><strong style="font-size:0.9rem;">Transparent Audit Trail</strong><p class="meta-text" style="margin:0.3rem 0 0;">Immutable backend logs for every action.</p></div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+          <h3 class="section-title">Platform Impact</h3>
+          <span class="badge badge-muted">Sample Demonstration Data</span>
+        </div>
+        <div class="grid grid-2" style="gap:1.25rem;">
+          <div class="card-elevated" style="text-align:center;padding:1.25rem;">
+            <div style="font-size:2rem;font-weight:800;color:var(--red-primary);" data-counter="12">0</div>
+            <div class="meta-text">Sample Workshops</div>
+          </div>
+          <div class="card-elevated" style="text-align:center;padding:1.25rem;">
+            <div style="font-size:2rem;font-weight:800;color:var(--orange-accent);" data-counter="486">0</div>
+            <div class="meta-text">Demo Registrations</div>
+          </div>
+          <div class="card-elevated" style="text-align:center;padding:1.25rem;">
+            <div style="font-size:2rem;font-weight:800;color:var(--success);" data-counter="128">0</div>
+            <div class="meta-text">Verified Check-Ins</div>
+          </div>
+          <div class="card-elevated" style="text-align:center;padding:1.25rem;">
+            <div style="font-size:2rem;font-weight:800;" data-counter="100">0</div>
+            <div class="meta-text">% Duplicate Prevention</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 8: Testimonials (Sample Demonstration Content) -->
+<section style="padding:4rem 0;background:var(--bg-secondary);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.75rem;">
+      <h2 class="page-title">What Teams Say</h2>
+      <span class="badge badge-muted">Sample Demonstration Content</span>
+    </div>
+    <div class="grid grid-3">
+      <div class="card">
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 1rem;">"Session capacity enforcement eliminated overbooking during our campus tech bootcamp. Volunteers checked in 120 attendees smoothly."</p>
+        <div style="font-weight:600;font-size:0.88rem;">Workshop Coordinator</div>
+        <div class="meta-text">Sample Organizer Testimonial</div>
+      </div>
+      <div class="card">
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 1rem;">"The dedicated check-in workspace is fast and clear. Duplicate tokens are flagged immediately with the original check-in timestamp."</p>
+        <div style="font-weight:600;font-size:0.88rem;">Check-In Lead</div>
+        <div class="meta-text">Sample Volunteer Testimonial</div>
+      </div>
+      <div class="card">
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 1rem;">"Having my registration history, session timings, and QR check-in token in one portal made attending multiple tracks effortless."</p>
+        <div style="font-weight:600;font-size:0.88rem;">Workshop Attendee</div>
+        <div class="meta-text">Sample Participant Testimonial</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 9: FAQ -->
+<section id="faq" style="padding:4.5rem 0;">
+  <div class="container" style="max-width:860px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <span class="badge badge-orange" style="margin-bottom:0.65rem;">FAQ</span>
+      <h2 class="page-title">Frequently Asked Questions</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0.85rem;">
+      {% set faqs = [
+        ("How can I register?", "Create a free Participant account via Get Started, browse published events, select an available session, and confirm your registration."),
+        ("How do I receive a check-in token?", "Immediately after your session registration is confirmed, EventSync generates a unique cryptographic check-in token and QR pass in your Participant Dashboard under My Check-In Tokens."),
+        ("Can I register for multiple sessions?", "Yes. You can register for multiple distinct sessions across events as long as seats are available and you have not already registered for that same session."),
+        ("What happens when a session is full?", "EventSync enforces capacity on the backend using atomic database transactions. Once a session reaches maximum capacity, further registrations are rejected with a clear Session Full message."),
+        ("How does volunteer check-in work?", "Authorized volunteers select their assigned session, enter or scan the participant's token, and EventSync validates registration, session match, and duplicate status before recording attendance.")
+      ] %}
+      {% for q_text, a_text in faqs %}
+      <details class="card" style="cursor:pointer;">
+        <summary style="font-weight:600;font-size:0.95rem;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          <span>{{ q_text }}</span>
+          <i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--orange-accent);"></i>
+        </summary>
+        <p style="color:var(--text-secondary);font-size:0.88rem;margin:0.75rem 0 0;">{{ a_text }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Section 10: Footer -->
+<footer style="background:var(--bg-sidebar);border-top:1px solid var(--border);padding:3rem 0 2rem;">
+  <div class="container">
+    <div class="grid grid-4" style="gap:2rem;margin-bottom:2rem;">
+      <div>
+        <div class="brand-logo" style="margin-bottom:0.75rem;">
+          <span class="brand-mark"><i data-lucide="zap" style="width:18px;height:18px;"></i></span>
+          <span>EventSync</span>
+        </div>
+        <p class="meta-text" style="font-size:0.82rem;line-height:1.6;">
+          Live Workshop Check-In &amp; Attendance Management System. Built for reliable capacity enforcement and real-time attendance tracking.
+        </p>
+      </div>
+      <div>
+        <h4 class="card-title" style="margin-bottom:0.75rem;">Quick Links</h4>
+        <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.84rem;color:var(--text-secondary);">
+          <a href="{{ url_for('public.index') }}">Home</a>
+          <a href="{{ url_for('public.events_list') }}">Explore Events</a>
+          <a href="{{ url_for('auth.login') }}">Login</a>
+          <a href="{{ url_for('auth.register') }}">Get Started</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="card-title" style="margin-bottom:0.75rem;">Features</h4>
+        <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.84rem;color:var(--text-secondary);">
+          <span>Session Capacity Enforcement</span>
+          <span>Cryptographic Check-In Tokens</span>
+          <span>Live Attendance Monitoring</span>
+          <span>Immutable Audit Logs</span>
+        </div>
+      </div>
+      <div>
+        <h4 class="card-title" style="margin-bottom:0.75rem;">Contact &amp; Legal</h4>
+        <div style="display:flex;flex-direction:column;gap:0.45rem;font-size:0.84rem;color:var(--text-secondary);">
+          <span>Contact: [Campus Event Office Placeholder]</span>
+          <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>
+          <a href="{{ url_for('public.terms') }}">Terms and Conditions</a>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:1.25rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;" class="meta-text">
+      <span>&copy; {{ current_year }} EventSync. College Mini-Project Application.</span>
+      <span>Black + Red + Orange Design System</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-counter]").forEach((el) => {
+    const target = parseInt(el.dataset.counter || "0", 10);
+    let current = 0;
+    const step = Math.max(1, Math.ceil(target / 30));
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        el.textContent = target;
+        clearInterval(timer);
+      } else {
+        el.textContent = current;
+      }
+    }, 25);
+  });
+});
+</script>
+{% endblock %}

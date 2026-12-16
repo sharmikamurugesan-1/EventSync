@@ -1,0 +1,70 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}{{ session_obj.title }} – EventSync{% endblock %}
+{% block breadcrumb %}{{ session_obj.title }}{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem;">
+  <div>
+    <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem;">
+      <span class="badge badge-muted">{{ session_obj.session_code }}</span>
+      <span class="badge badge-orange">{{ session_obj.status.replace('_', ' ') }}</span>
+    </div>
+    <h1 class="page-title">{{ session_obj.title }}</h1>
+    <p style="color:var(--text-secondary);margin:0.25rem 0 0;">Event: {{ session_obj.event.title }} • {{ session_obj.session_date.strftime('%b %d, %Y') }} ({{ session_obj.start_time.strftime('%I:%M %p') }} – {{ session_obj.end_time.strftime('%I:%M %p') }})</p>
+  </div>
+  <a href="{{ url_for('organizer.edit_session', session_id=session_obj.id) }}" class="btn btn-secondary">Edit Session</a>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:1.5rem;">
+  <div class="card"><div class="meta-text">Registered</div><div style="font-size:1.6rem;font-weight:800;">{{ session_obj.registered_count }} / {{ session_obj.max_capacity }}</div></div>
+  <div class="card"><div class="meta-text">Available Seats</div><div style="font-size:1.6rem;font-weight:800;color:var(--orange-accent);">{{ session_obj.remaining_seats }}</div></div>
+  <div class="card"><div class="meta-text">Checked In</div><div style="font-size:1.6rem;font-weight:800;color:var(--success);">{{ session_obj.checked_in_count }}</div></div>
+  <div class="card"><div class="meta-text">Attendance Rate</div><div style="font-size:1.6rem;font-weight:800;">{{ session_obj.attendance_percentage }}%</div></div>
+</div>
+
+<div class="grid grid-2" style="grid-template-columns:1.6fr 1fr;">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);"><h2 class="section-title">Registered Participants</h2></div>
+    <div class="table-wrap" style="border:none;border-radius:0;">
+      <table class="data-table">
+        <thead><tr><th>Reg Code</th><th>Participant</th><th>Status</th><th>Check-In</th></tr></thead>
+        <tbody>
+          {% for reg in registrations %}
+          <tr>
+            <td><span class="meta-text">{{ reg.registration_code }}</span></td>
+            <td><a href="{{ url_for('organizer.participant_detail', user_id=reg.participant_id) }}" style="font-weight:600;">{{ reg.participant.full_name }}</a></td>
+            <td><span class="badge {{ 'badge-success' if reg.status == 'confirmed' else 'badge-muted' }}">{{ reg.status }}</span></td>
+            <td>
+              {% if reg.attendance_record %}
+                <span class="badge badge-success">Checked In</span>
+              {% else %}
+                <span class="badge badge-warning">Pending</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem;">No registrations yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-title" style="margin-bottom:0.85rem;">Session Activity</h2>
+    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+      {% for log in activity %}
+      <div style="padding:0.6rem 0.75rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;">
+        <div style="display:flex;justify-content:space-between;">
+          <strong style="font-size:0.8rem;">{{ log.action.replace('_', ' ') }}</strong>
+          <span class="badge {{ 'badge-success' if log.result == 'success' else 'badge-error' }}" style="font-size:0.65rem;">{{ log.result }}</span>
+        </div>
+        <div class="meta-text">{{ log.created_at | local_dt('%b %d, %I:%M %p') }}</div>
+      </div>
+      {% else %}
+      <p class="meta-text">No session activity yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

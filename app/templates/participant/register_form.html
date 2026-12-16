@@ -1,0 +1,46 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Confirm Registration – EventSync{% endblock %}
+{% block breadcrumb %}Confirm Registration{% endblock %}
+
+{% block content %}
+<div style="max-width:640px;margin:0 auto;">
+  <div class="card" style="padding:2rem;">
+    <span class="badge badge-orange" style="margin-bottom:0.65rem;">Session Registration</span>
+    <h1 class="page-title" style="font-size:1.6rem;margin-bottom:0.35rem;">{{ session_obj.title }}</h1>
+    <p style="color:var(--text-secondary);margin:0 0 1.25rem;">{{ session_obj.event.title }}</p>
+
+    <div class="grid grid-2" style="margin-bottom:1.25rem;">
+      <div class="card-elevated"><div class="meta-text">Date</div><strong>{{ session_obj.session_date.strftime('%b %d, %Y') }}</strong></div>
+      <div class="card-elevated"><div class="meta-text">Time</div><strong>{{ session_obj.start_time.strftime('%I:%M %p') }} – {{ session_obj.end_time.strftime('%I:%M %p') }}</strong></div>
+      <div class="card-elevated"><div class="meta-text">Venue</div><strong>{{ session_obj.venue }}</strong></div>
+      <div class="card-elevated"><div class="meta-text">Seats Available</div><strong>{{ session_obj.remaining_seats }} / {{ session_obj.max_capacity }}</strong></div>
+    </div>
+
+    <div class="card-elevated" style="margin-bottom:1.25rem;">
+      <div class="meta-text" style="margin-bottom:0.35rem;">Participant Details</div>
+      <div><strong>{{ current_user.full_name }}</strong> ({{ current_user.public_id }})</div>
+      <div class="meta-text">{{ current_user.email }}</div>
+    </div>
+
+    {% if existing %}
+      <div class="badge badge-success" style="margin-bottom:1rem;">You are already registered ({{ existing.registration_code }}).</div>
+      <div><a href="{{ url_for('participant.tokens') }}" class="btn btn-primary">View My Check-In Token</a></div>
+    {% elif session_obj.is_full %}
+      <div class="badge badge-error" style="margin-bottom:1rem;">This session is currently full.</div>
+      <div><a href="{{ url_for('participant.events') }}" class="btn btn-secondary">Browse Other Events</a></div>
+    {% else %}
+      <form method="POST" data-prevent-double="true">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label style="display:flex;align-items:flex-start;gap:0.55rem;margin-bottom:1.25rem;cursor:pointer;font-size:0.86rem;color:var(--text-secondary);">
+          <input type="checkbox" name="confirmed_terms" required style="margin-top:0.2rem;" />
+          <span>I confirm my attendance for this session and understand that a unique check-in token will be issued for my registration.</span>
+        </label>
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <a href="{{ url_for('public.event_detail', event_id=session_obj.event_id) }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Submit Registration</button>
+        </div>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

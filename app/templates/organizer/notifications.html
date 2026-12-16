@@ -1,0 +1,29 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}Notifications – EventSync{% endblock %}
+{% block breadcrumb %}Notifications{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+  <h1 class="page-title">Notifications</h1>
+  <button type="button" class="btn btn-secondary btn-sm" onclick="fetch('/api/notifications/read-all', {method:'POST', headers:{'X-CSRFToken':document.querySelector('meta[name=csrf-token]').content}}).then(()=>location.reload())">Mark All Read</button>
+</div>
+<div style="display:flex;flex-direction:column;gap:0.75rem;">
+  {% for n in notifications %}
+  <div class="card" data-notif-card style="display:flex;justify-content:space-between;align-items:center;gap:1rem;opacity:{{ '0.65' if n.is_read else '1' }};">
+    <div>
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+        <span class="badge badge-orange">{{ n.category }}</span>
+        <strong>{{ n.title }}</strong>
+      </div>
+      <p style="color:var(--text-secondary);margin:0 0 0.25rem;font-size:0.86rem;">{{ n.message }}</p>
+      <div class="meta-text">{{ n.created_at | local_dt('%b %d, %Y %I:%M %p') }}</div>
+    </div>
+    {% if not n.is_read %}
+      <button type="button" class="btn btn-secondary btn-sm" onclick="markNotificationRead({{ n.id }}, this)">Mark Read</button>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty-state"><p style="color:var(--text-muted);margin:0;">No notifications yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

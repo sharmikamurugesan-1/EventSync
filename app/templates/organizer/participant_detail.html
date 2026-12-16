@@ -1,0 +1,66 @@
+{% extends "layouts/dashboard.html" %}
+{% block title %}{{ participant.full_name }} – EventSync{% endblock %}
+{% block breadcrumb %}{{ participant.full_name }}{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="avatar-circle" style="width:52px;height:52px;font-size:1.1rem;background:{{ participant.avatar_color }};">{{ participant.initials }}</div>
+    <div>
+      <h1 class="page-title" style="font-size:1.5rem;">{{ participant.full_name }}</h1>
+      <div class="meta-text">{{ participant.public_id }} • {{ participant.email }} • {{ participant.phone or 'No phone' }}</div>
+    </div>
+  </div>
+  <span class="badge badge-success">{{ participant.role_name }}</span>
+</div>
+
+<div class="grid grid-2">
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);"><h2 class="section-title">Session Registrations</h2></div>
+    <div class="table-wrap" style="border:none;border-radius:0;">
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Event / Session</th><th>Token</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in registrations %}
+          <tr>
+            <td><span class="meta-text">{{ r.registration_code }}</span></td>
+            <td><strong>{{ r.session.title }}</strong><div class="meta-text">{{ r.event.title }}</div></td>
+            <td><span class="badge badge-muted">{{ r.token.status if r.token else 'none' }}</span></td>
+            <td><span class="badge {{ 'badge-success' if r.status == 'confirmed' else 'badge-muted' }}">{{ r.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem;">No registrations.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);"><h2 class="section-title">Attendance History</h2></div>
+    <div class="table-wrap" style="border:none;border-radius:0;">
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Session</th><th>Checked In</th><th>Audit Correction</th></tr></thead>
+        <tbody>
+          {% for a in attendance_records %}
+          <tr>
+            <td><span class="meta-text">{{ a.attendance_code }}</span></td>
+            <td><strong>{{ a.session.title }}</strong><div class="meta-text">{{ a.checked_in_at | local_dt('%b %d, %I:%M %p') }}</div></td>
+            <td><span class="badge {{ 'badge-warning' if a.status == 'corrected' else 'badge-success' }}">{{ a.status }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('organizer.correct_attendance', attendance_id=a.id) }}" style="display:flex;gap:0.35rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="text" name="reason" class="form-control" style="padding:0.3rem 0.5rem;font-size:0.76rem;" placeholder="Correction reason..." required minlength="5" />
+                <button type="submit" class="btn btn-secondary btn-sm">Log</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:2rem;">No attendance records.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
