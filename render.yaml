@@ -1,22 +1,93 @@
 services:
   - type: web
-    name: eventsync-web
+    name: eventsync-api
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt && flask db upgrade
-    startCommand: gunicorn --worker-class gthread --threads 4 --workers 2 --bind 0.0.0.0:$PORT run:app
-    healthCheckPath: /health
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    healthCheckPath: /api/v1/health/
     envVars:
-      - key: FLASK_ENV
-        value: production
-      - key: SECRET_KEY
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
         generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com,localhost,127.0.0.1
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://eventsync-frontend.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://eventsync-frontend.onrender.com
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: INTEGRATION_DEMO_MODE
+        value: "True"
       - key: DATABASE_URL
         fromDatabase:
           name: eventsync-db
           property: connectionString
-      - key: SESSION_COOKIE_SECURE
-        value: "true"
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: eventsync-redis
+          property: connectionString
+
+  - type: worker
+    name: eventsync-worker
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A config worker -l info
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        fromService:
+          type: web
+          name: eventsync-api
+          envVarKey: DJANGO_SECRET_KEY
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: INTEGRATION_DEMO_MODE
+        value: "True"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eventsync-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: eventsync-redis
+          property: connectionString
+
+  - type: redis
+    name: eventsync-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+  - type: web
+    name: eventsync-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://eventsync-api.onrender.com/api/v1
+      - key: VITE_WS_BASE_URL
+        value: wss://eventsync-api.onrender.com
 
 databases:
   - name: eventsync-db

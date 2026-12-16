@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Award, CheckCircle2, Download, MessageSquare, ShieldCheck } from "lucide-react";
-import { apiFetch, ApiError, getAccessToken } from "../api/client";
+import { API_BASE, apiFetch, ApiError, getAccessToken } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -117,7 +117,7 @@ export function CertificatesFeedbackPage() {
   };
 
   const downloadCertPdf = (id: number, num: string) => {
-    fetch(`/api/v1/certificates/${id}/pdf/`, {
+    fetch(`${API_BASE}/certificates/${id}/pdf/`, {
       headers: { Authorization: `Bearer ${getAccessToken()}` },
     })
       .then((r) => r.blob())

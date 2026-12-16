@@ -1,4 +1,17 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+
+export function getWsBaseUrl(): string {
+  if (import.meta.env.VITE_WS_BASE_URL) {
+    return import.meta.env.VITE_WS_BASE_URL;
+  }
+  if (API_BASE.startsWith("http")) {
+    const u = new URL(API_BASE);
+    const wsProto = u.protocol === "https:" ? "wss:" : "ws:";
+    return `${wsProto}//${u.host}`;
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}`;
+}
 
 export class ApiError extends Error {
   status: number;

@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { apiFetch, getAccessToken } from "../api/client";
+import { API_BASE, apiFetch, getAccessToken } from "../api/client";
 import { AppShell } from "../components/layout/AppShell";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import type { EventItem, PaginatedResponse } from "../types/stage2";
@@ -70,7 +70,7 @@ export function AnalyticsReportsPage() {
   });
 
   const downloadReport = (id: number, code: string, fmt: string) => {
-    fetch(`/api/v1/reports/${id}/download/`, {
+    fetch(`${API_BASE}/reports/${id}/download/`, {
       headers: { Authorization: `Bearer ${getAccessToken()}` },
     })
       .then((r) => r.blob())

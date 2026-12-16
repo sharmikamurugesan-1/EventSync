@@ -12,7 +12,7 @@ import {
   Ticket as TicketIcon,
   UserCheck,
 } from "lucide-react";
-import { apiFetch, ApiError, getAccessToken } from "../api/client";
+import { API_BASE, apiFetch, ApiError, getAccessToken, getWsBaseUrl } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -96,8 +96,7 @@ export function CheckInAndTicketsPage() {
     if (!selectedEventId || tab !== "live" || !isStaffOrAbove) return;
     const token = getAccessToken();
     if (!token) return;
-    const proto = window.location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws/checkin/${selectedEventId}/?token=${token}`);
+    const ws = new WebSocket(`${getWsBaseUrl()}/ws/checkin/${selectedEventId}/?token=${token}`);
     ws.onopen = () => setWsConnected(true);
     ws.onclose = () => setWsConnected(false);
     ws.onmessage = () => {
@@ -109,7 +108,7 @@ export function CheckInAndTicketsPage() {
   }, [selectedEventId, tab, isStaffOrAbove, qc]);
 
   const downloadPdf = async (ticketId: number, ticketCode: string) => {
-    const res = await fetch(`/api/v1/tickets/${ticketId}/pdf/`, {
+    const res = await fetch(`${API_BASE}/tickets/${ticketId}/pdf/`, {
       headers: { Authorization: `Bearer ${getAccessToken()}` },
     });
     if (!res.ok) return;
@@ -459,7 +458,7 @@ export function CheckInAndTicketsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      fetch(`/api/v1/attendance/export/?event_id=${selectedEventId}`, {
+                      fetch(`${API_BASE}/attendance/export/?event_id=${selectedEventId}`, {
                         headers: { Authorization: `Bearer ${getAccessToken()}` },
                       }).then((r) => r.blob()).then((b) => {
                         const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = "attendance.csv"; a.click();

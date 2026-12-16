@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, Upload, UserPlus, XCircle } from "lucide-react";
-import { apiFetch, ApiError, getAccessToken } from "../api/client";
+import { API_BASE, apiFetch, ApiError, getAccessToken } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { AppShell } from "../components/layout/AppShell";
 import { StatusBadge } from "../components/ui/StatusBadge";
@@ -279,10 +279,10 @@ export function RegistrationsPage() {
                       <td className="p-3.5 text-[#EF4444] font-semibold">{j.failed_rows}</td>
                       <td className="p-3.5">
                         <a
-                          href={`/api/v1/registrations/imports/${j.id}/error-report/`}
+                          href={`${API_BASE}/registrations/imports/${j.id}/error-report/`}
                           onClick={(e) => {
                             e.preventDefault();
-                            fetch(`/api/v1/registrations/imports/${j.id}/error-report/`, {
+                            fetch(`${API_BASE}/registrations/imports/${j.id}/error-report/`, {
                               headers: { Authorization: `Bearer ${getAccessToken()}` },
                             })
                               .then((r) => r.blob())
