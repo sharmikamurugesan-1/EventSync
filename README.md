@@ -1,93 +1,167 @@
-# EventSync – Enterprise Live Workshop Check-In & Attendance Management System
+<div align="center">
 
-EventSync is a full-stack enterprise workshop and event management platform covering the complete event lifecycle across **Phases 1–8**.
+# ⚡ EventSync
 
-> **Note:** The root directory also preserves the earlier Flask v1 prototype (`app/`, `run.py`). The Enterprise application lives in `backend/` (Django + DRF + Channels + Celery) and `frontend/` (React + TypeScript + Vite + Tailwind CSS).
+### Enterprise Live Workshop Check-In & Attendance Management System
 
----
+[![Live Demo](https://img.shields.io/badge/Live%20App-eventsync--mlp3.onrender.com-FF7A18?style=for-the-badge&logo=render&logoColor=white)](https://eventsync-mlp3.onrender.com)
+[![GitHub CI](https://img.shields.io/github/actions/workflow/status/sharmikamurugesan-1/EventSync/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/sharmikamurugesan-1/EventSync/actions)
+[![Django](https://img.shields.io/badge/Django-5.1.4-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-## Architecture & Technology Stack
+**Live Production Deployment:** **[https://eventsync-mlp3.onrender.com](https://eventsync-mlp3.onrender.com)**  
+**API Documentation (OpenAPI / Swagger):** **[https://eventsync-mlp3.onrender.com/api/v1/docs/](https://eventsync-mlp3.onrender.com/api/v1/docs/)**
 
-- **Backend (`backend/`):** Python 3.12, Django 5.1, Django REST Framework, SimpleJWT (with rotation & token blacklist), `drf-spectacular` (OpenAPI 3), Django Channels + Daphne (ASGI WebSockets), Celery, ReportLab (PDF), OpenPyXL (XLSX), `qrcode`
-- **Frontend (`frontend/`):** React 18, TypeScript, Vite (with `@rollup/wasm-node` override for Windows App Control compatibility), Tailwind CSS, React Router, TanStack Query, Recharts, Lucide React
-- **Database & Broker:** PostgreSQL + Redis in production (`DATABASE_URL`, `REDIS_URL`); SQLite + `InMemoryChannelLayer` + eager Celery locally when env vars are unset
-- **Timezone:** Stored in UTC; business rules and user-facing displays normalized to `Asia/Kolkata` (IST)
-
----
-
-## Implemented Django Applications (`backend/apps/`)
-
-1. `core` — Health check (`/api/v1/health/`), IST timezone utilities, `bootstrap_enterprise` command
-2. `organisations` — Multi-tenant `Organisation` model
-3. `accounts` — Custom email-based `User`, email verification, JWT login/logout/refresh, password reset
-4. `permissions` — 6-role RBAC (`super_admin`, `admin`, `organizer`, `staff`, `volunteer`, `participant`) + `EventAssignment` scoping
-5. `audit` — Strictly append-only `AuditLog`
-6. `venues` — Physical venues with coordinates, capacity, and search
-7. `events` — Event lifecycle (`draft` → `pending_approval` → `published` → `registration_closed` → `ongoing` → `completed` / `cancelled`), command centre stats, `NotificationOutbox`
-8. `event_sessions` — Sessions (schedule & venue overlap validation) and Speakers (restricted contact visibility)
-9. `registrations` — Public/manual/CSV-Excel bulk registration, custom questions, approval queue, atomic capacity locking, FIFO waitlist with fixed 12-hour confirmation deadline
-10. `tickets` — Opaque cryptographic QR tokens (SHA-256 hashed), branded PDF tickets, reissue & revocation
-11. `attendance` — `EventAttendance` (1 per registration) and `SessionAttendance` (1 per participant/session), corrections, CSV export
-12. `checkin` — Online QR/manual/OTP check-in, 5-min OTP + 60s cooldown + 5-attempt lockout, Haversine geolocation + authorized exception approval, WebSocket `ws/checkin/<event_id>/`
-13. `volunteers` — Volunteer profiles, event assignments, overlap-free shifts, volunteer dashboard
-14. `notifications` — In-app notification centre, preferences, templates, delivery attempts, Celery retry task (demo mode `queued_demo` when external credentials are unset)
-15. `analytics` — Rule-based database aggregations and trends
-16. `reports` — Exportable CSV, XLSX, and PDF reports
-17. `certificates` — Eligibility-verified PDF certificates, public verification (`/api/v1/certificates/verify/<code>/`), revocation & reissue
-18. `feedback` — Event/session ratings, duplicate prevention, anonymous privacy, moderation
+</div>
 
 ---
 
-## Local Setup & Commands (Windows PowerShell)
+## Overview
 
-### Backend
-```powershell
-cd C:\Users\LENOVO\.gemini\antigravity\scratch\EventSync\backend
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py bootstrap_enterprise
-.\.venv\Scripts\python.exe -m daphne -b 127.0.0.1 -p 8000 config.asgi:application
+**EventSync** is a full-stack, production-oriented workshop and event operations platform built with **Django + Django REST Framework + Channels (ASGI) + Celery** on the backend and **React + TypeScript + Vite + Tailwind CSS + Recharts** on the frontend.
+
+Designed with a **metallic black, crimson-red, and ember-orange** enterprise dark-mode interface, EventSync manages the complete workshop lifecycle—from event creation, venue/session scheduling, and atomic capacity-locked registrations with FIFO waitlists, to cryptographic QR ticketing, online-only OTP/geolocation check-in, live WebSocket attendance feeds, volunteer shift coordination, analytics, reports, eligibility-verified PDF certificates, and moderated feedback.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    Client["React 18 + TypeScript + Vite SPA<br/>(Recharts, TanStack Query, Lucide)"]
+    API["Django 5.1 + DRF + Channels ASGI<br/>(Daphne / WhiteNoise / JWT RBAC)"]
+    Worker["Celery 5.4 Background Worker<br/>(Waitlist Expiry, Imports, Reports, Outbox)"]
+    DB[("PostgreSQL / SQLite<br/>(Atomic Row Locks & Audit Logs)")]
+    Redis[("Redis<br/>(Channels Layer & Celery Broker)")]
+
+    Client -->|REST /api/v1/| API
+    Client -->|WebSockets /ws/| API
+    API --> DB
+    API --> Redis
+    Redis --> Worker
+    Worker --> DB
 ```
 
-### Frontend
-```powershell
-cd C:\Users\LENOVO\.gemini\antigravity\scratch\EventSync\frontend
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18.3, TypeScript 5.6, Vite 6.0, Tailwind CSS 3.4, React Router 7, TanStack Query 5, Recharts 2.14, Zod, Lucide React |
+| **Backend** | Python 3.12, Django 5.1.4, Django REST Framework 3.15, SimpleJWT 5.4, drf-spectacular 0.28 (OpenAPI 3) |
+| **Real-Time & Async** | Django Channels 4.2, Daphne 4.1 (ASGI), channels-redis 4.2, Celery 5.4 |
+| **Data & Documents** | PostgreSQL (`psycopg2-binary`, `dj-database-url`), Redis, ReportLab 4.2 (PDF Tickets & Certificates), QRCode 8.0, OpenPyXL 3.1 (Excel/CSV) |
+| **Static & Hosting** | WhiteNoise 6.8 (serving built React SPA + Django static assets), Render Blueprint (`render.yaml`) |
+| **Testing** | pytest 8.3, pytest-django 4.9, pytest-asyncio 0.25, TypeScript `tsc`, Vite production build |
+
+---
+
+## Core Modules (Phases 1–8)
+
+| Phase | Module | Key Capabilities |
+| :---: | :--- | :--- |
+| **1–2** | **Foundation, Auth & RBAC** | 6-role RBAC (`Super Admin`, `Admin`, `Organizer`, `Staff`, `Volunteer`, `Participant`), JWT with refresh rotation & logout blacklisting, organisation scoping, append-only audit logs |
+| **3** | **Events, Venues & Sessions** | Full event lifecycle (`Draft` → `Pending Approval` → `Published` → `Registration Closed` → `Ongoing` → `Completed` / `Cancelled`), venues with coordinates & capacity, multi-session schedules, speaker profiles, Event Command Centre |
+| **4** | **Registration & Waitlist** | Public, manual, and bulk CSV/Excel registration imports; custom registration questions; atomic capacity locking; automatic **FIFO waitlist** with a 12-hour confirmation window |
+| **5** | **Tickets & Cryptographic QR** | Branded ReportLab PDF tickets, hashed cryptographic QR tokens (zero PII in QR payload), ticket reissue (immediately revoking old QR tokens), revocation & validation history |
+| **6** | **Check-In & Live Attendance** | Online-only QR scan check-in, manual lookup check-in, 6-digit hashed Email/SMS OTP (5-min expiry, 60-sec cooldown, 5-attempt lockout), Haversine geolocation radius verification + audited exceptions, separate Event vs Session attendance, live Channels WebSocket updates |
+| **7** | **Volunteers, Notifications & Analytics** | Volunteer profiles, event assignments, overlap-checked shifts with accept/reject/attendance, multi-channel `NotificationOutbox` (In-App, Email, SMS, WhatsApp with demo fallback), backend-aggregated Recharts analytics |
+| **8** | **Reports, Certificates & Feedback** | CSV / XLSX / PDF report exports, backend-verified certificate eligibility, unique verification codes with public verification endpoint, moderated event & session feedback with anonymous mode |
+
+---
+
+## Role-Based Access Control (6 Roles)
+
+| Role | Scope & Primary Responsibilities |
+| :--- | :--- |
+| **Super Admin** | Full platform governance, multi-organisation control, role assignment, security & audit oversight |
+| **Admin** | Organisation-level management, event approvals, staff/volunteer oversight, analytics & exports |
+| **Organizer** | Event creation, venues, sessions, speakers, registration approvals, waitlist, certificates, reports |
+| **Staff** | Assigned event operations, QR scanning, manual check-in, OTP & geolocation exception approval |
+| **Volunteer** | Assigned shifts, invitation responses, shift attendance, restricted operational check-in |
+| **Participant** | Event discovery, registration, waitlist confirmation, PDF/QR tickets, attendance history, certificates & feedback |
+
+---
+
+## API & Real-Time Endpoints
+
+All REST APIs are versioned under `/api/v1/` with interactive OpenAPI documentation at `/api/v1/docs/`:
+
+- **Health & Core:** `/api/v1/health/`, `/api/v1/docs/`, `/api/v1/schema/`
+- **Auth & RBAC:** `/api/v1/auth/login/`, `/api/v1/auth/register/`, `/api/v1/auth/refresh/`, `/api/v1/auth/logout/`, `/api/v1/auth/me/`
+- **Events & Venues:** `/api/v1/events/`, `/api/v1/venues/`, `/api/v1/sessions/`, `/api/v1/speakers/`
+- **Registrations & Waitlist:** `/api/v1/registrations/`, `/api/v1/waitlist/`, `/api/v1/imports/`
+- **Tickets & Check-In:** `/api/v1/tickets/`, `/api/v1/tickets/{id}/pdf/`, `/api/v1/checkin/qr/`, `/api/v1/checkin/manual/`, `/api/v1/checkin/otp/`
+- **Attendance & Live Feed:** `/api/v1/attendance/`, `/ws/events/{event_id}/attendance/`
+- **Volunteers & Notifications:** `/api/v1/volunteers/`, `/api/v1/shifts/`, `/api/v1/notifications/`
+- **Analytics, Reports, Certificates & Feedback:** `/api/v1/analytics/`, `/api/v1/reports/`, `/api/v1/certificates/`, `/api/v1/certificates/verify/`, `/api/v1/feedback/`
+
+---
+
+## Local Development & Testing
+
+### 1. Backend (Django + DRF + Channels)
+
+```bash
+cd backend
+python -m venv .venv
+# Windows: .\.venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+
+python manage.py migrate
+python manage.py bootstrap_enterprise
+python manage.py runserver
+```
+
+Run backend checks and tests:
+
+```bash
+cd backend
+python manage.py check
+pytest -v
+```
+
+### 2. Frontend (React + TypeScript + Vite)
+
+```bash
+cd frontend
 npm install
 npm run dev
 ```
 
-### Automated Tests & Production Build
-```powershell
-# Backend (all Phases 1–8 tests)
-cd C:\Users\LENOVO\.gemini\antigravity\scratch\EventSync\backend
-.\.venv\Scripts\python.exe -m pytest -v
+Build for production:
 
-# Frontend TypeScript + Vite build
-cd C:\Users\LENOVO\.gemini\antigravity\scratch\EventSync\frontend
+```bash
+cd frontend
 npm run build
 ```
 
 ---
 
-## Local Demo Accounts (6 Roles)
+## Demo Accounts (Seeded by `bootstrap_enterprise`)
 
-- `superadmin@eventsync.local` / `SuperAdmin@123`
-- `admin@eventsync.local` / `Admin@123`
-- `organizer@eventsync.local` / `Organizer@123`
-- `staff@eventsync.local` / `Staff@123`
-- `volunteer@eventsync.local` / `Volunteer@123`
-- `participant@eventsync.local` / `Participant@123`
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Super Admin** | `superadmin@eventsync.local` | `SuperAdmin@123` |
+| **Admin** | `admin@eventsync.local` | `Admin@123` |
+| **Organizer** | `organizer@eventsync.local` | `Organizer@123` |
+| **Staff** | `staff@eventsync.local` | `Staff@123` |
+| **Volunteer** | `volunteer@eventsync.local` | `Volunteer@123` |
+| **Participant** | `participant@eventsync.local` | `Participant@123` |
 
 ---
 
-## Feature Status Matrix
+## Render Deployment
 
-| Feature | Status | Notes |
-| :--- | :--- | :--- |
-| Auth, JWT Rotation/Blacklist, 6-Role RBAC, Audit Logs | **Implemented & Tested** | Local SQLite & ASGI verified |
-| Events, Venues, Sessions, Speakers, Approvals, Cancellation | **Implemented & Tested** | Lifecycle state machine enforced |
-| Registrations, Custom Questions, Waitlist (12h FIFO), Bulk Import | **Implemented & Tested** | PostgreSQL `select_for_update` pending live PG test |
-| Tickets, PDF Tickets, Opaque QR, Reissue/Revoke | **Implemented & Tested** | Zero PII in QR payload |
-| QR/Manual/OTP Check-In, Geolocation, WebSocket Live Feed | **Implemented & Tested** | Online-only check-in |
-| Volunteers, Shifts, Notifications, Rule-Based Analytics | **Implemented & Tested** | Email/SMS/WhatsApp in `queued_demo` mode |
-| Reports (CSV/XLSX/PDF), Certificates, Feedback | **Implemented & Tested** | Public cert verification enabled |
-| Production PostgreSQL & Redis Verification | **Pending** | Not installed on local Windows host |
+The repository includes a complete [`render.yaml`](render.yaml) Blueprint configuring:
+1. **`eventsync-api`** — Django ASGI (`daphne config.asgi:application`) + WhiteNoise SPA serving
+2. **`eventsync-worker`** — Celery background worker (`celery -A config worker`)
+3. **`eventsync-db`** — Managed PostgreSQL database
+4. **`eventsync-redis`** — Managed Redis key-value store
+5. **`eventsync-frontend`** — Vite static site build
+
+> **Note:** A legacy Flask prototype is preserved in the root directory (`app/`, `run.py`) for reference; the production EventSync application runs from `backend/` and `frontend/`.
