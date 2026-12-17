@@ -32,7 +32,7 @@ INSTALLED_APPS = [
     "django_filters",
     "channels",
     # EventSync Domain Apps
-    "apps.core",
+    "apps.core.apps.CoreConfig",
     "apps.accounts",
     "apps.organisations",
     "apps.permissions",
