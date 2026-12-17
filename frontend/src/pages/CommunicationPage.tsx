@@ -79,8 +79,8 @@ export function CommunicationPage() {
       <div className="space-y-5">
         <div className="flex flex-wrap justify-between items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Communication Centre</h1>
-            <p className="text-sm text-[#A1A1AA]">In-app notifications, channel preferences, and outbox delivery history.</p>
+            <h1 className="text-2xl font-bold">Messages &amp; Updates</h1>
+            <p className="text-sm text-[#A1A1AA]">Your event alerts, message settings, and sent updates.</p>
           </div>
           {tab === "inbox" && (
             <button type="button" onClick={() => markAllRead.mutate()} className="px-3.5 py-2 rounded-xl bg-[#1E1E1E] border border-[#2A2A2A] text-xs font-semibold inline-flex items-center gap-1.5">

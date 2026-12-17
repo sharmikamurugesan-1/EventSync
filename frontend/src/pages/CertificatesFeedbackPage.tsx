@@ -42,7 +42,9 @@ export function CertificatesFeedbackPage() {
   const qc = useQueryClient();
   const canManage = hasRole("super_admin", "admin", "organizer");
 
-  const [tab, setTab] = useState<"my-certs" | "manage-certs" | "verify" | "feedback">("my-certs");
+  const [tab, setTab] = useState<"my-certs" | "manage-certs" | "verify" | "feedback">(
+    canManage ? "manage-certs" : "my-certs"
+  );
   const [verifyCode, setVerifyCode] = useState("");
   const [verifyResult, setVerifyResult] = useState<string>("");
   const [tplForm, setTplForm] = useState({ event: "", name: "", title: "Certificate of Participation", signatory_name: "Event Lead" });
@@ -135,7 +137,7 @@ export function CertificatesFeedbackPage() {
       <div className="space-y-5">
         <div>
           <h1 className="text-2xl font-bold">Certificates &amp; Feedback</h1>
-          <p className="text-sm text-[#A1A1AA]">Eligibility-verified PDF certificates, public verification, and event feedback.</p>
+          <p className="text-sm text-[#A1A1AA]">Create event certificates, verify authenticity, and collect participant feedback.</p>
         </div>
 
         {msg && (

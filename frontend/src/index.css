@@ -4,14 +4,51 @@
 
 @layer base {
   body {
-    @apply bg-[#090909] text-[#F5F5F5] font-sans;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(229, 57, 53, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(255, 122, 24, 0.12), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(229, 57, 53, 0.08), transparent 45%),
+      #070708;
+    @apply text-[#F5F5F5] font-sans;
   }
 }
 
+/* Metallic & subtle glittery card finish */
 .glass-card {
-  @apply bg-[#171717]/85 backdrop-blur-md border border-[#2A2A2A] rounded-2xl shadow-xl;
+  background: linear-gradient(145deg, rgba(30, 30, 34, 0.92) 0%, rgba(17, 17, 20, 0.96) 55%, rgba(24, 20, 22, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(229, 57, 53, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+  @apply backdrop-blur-md rounded-2xl transition-all duration-200;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 122, 24, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 210, 160, 0.18),
+    0 14px 36px rgba(229, 57, 53, 0.12);
 }
 
 .glass-elevated {
-  @apply bg-[#1E1E1E]/90 backdrop-blur-md border border-[#2A2A2A] rounded-xl;
+  background: linear-gradient(155deg, rgba(36, 36, 40, 0.92), rgba(20, 20, 23, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  @apply backdrop-blur-md rounded-xl;
+}
+
+/* Metallic shimmer accent for primary buttons */
+.btn-metallic {
+  background: linear-gradient(135deg, #E53935 0%, #FF5722 50%, #FF7A18 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 20px rgba(229, 57, 53, 0.35);
+}
+
+.btn-metallic:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 8px 26px rgba(255, 122, 24, 0.42);
 }

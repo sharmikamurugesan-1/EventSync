@@ -110,7 +110,7 @@ export function RegistrationsPage() {
         <div className="flex flex-wrap justify-between items-center gap-4">
           <div>
             <h1 className="text-2xl font-bold">Registration &amp; Waitlist</h1>
-            <p className="text-sm text-[#A1A1AA]">Manage approvals, FIFO waitlists (12h deadline), and CSV/Excel imports.</p>
+            <p className="text-sm text-[#A1A1AA]">Review sign-ups, manage waitlists (12-hour hold), and upload participant lists.</p>
           </div>
           {isStaffOrAbove && (
             <button
@@ -138,7 +138,7 @@ export function RegistrationsPage() {
           </button>
           {canApprove && (
             <button type="button" onClick={() => setTab("imports")} className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold ${tab === "imports" ? "bg-[#E53935] text-white" : "text-[#A1A1AA]"}`}>
-              Bulk CSV/Excel Import
+              Bulk Upload
             </button>
           )}
         </div>

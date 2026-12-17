@@ -56,10 +56,12 @@ class Command(BaseCommand):
             user_map[role_name] = user
 
         # Seed rich sample data if no events exist yet
-        if Event.objects.exists():
-            self.stdout.write(self.style.SUCCESS("Sample events already exist. Skipping duplicate seed."))
-            return
+        if not Event.objects.exists():
+            self._seed_main_dataset(org, user_map)
+        self._seed_supplementary_sections(org, user_map)
+        self.stdout.write(self.style.SUCCESS("Seeded rich EventSync sample data across all modules."))
 
+    def _seed_main_dataset(self, org, user_map):
         now = timezone.now()
         part_role = Role.objects.get(name=Role.PARTICIPANT)
         vol_role = Role.objects.get(name=Role.VOLUNTEER)
@@ -289,4 +291,110 @@ class Command(BaseCommand):
         for ob in NotificationOutbox.objects.all()[:10]:
             dispatch_outbox_item(ob.id)
 
-        self.stdout.write(self.style.SUCCESS("Seeded rich EventSync sample data across all modules."))
+    def _seed_supplementary_sections(self, org, user_map):
+        from apps.notifications.models import InAppNotification
+        from apps.registrations.models import ImportJob, WaitlistEntry
+        from apps.reports.models import GeneratedReport
+        from apps.reports.services import build_report_file
+
+        organizer = user_map[Role.ORGANIZER]
+        first_event = Event.objects.filter(status=Event.STATUS_PUBLISHED).first()
+        if not first_event:
+            return
+
+        # 1. Sample ImportJobs for Bulk Upload history
+        if not ImportJob.objects.exists():
+            ImportJob.objects.create(
+                event=first_event,
+                uploaded_by=organizer,
+                file_name="campus_workshop_batch_1.csv",
+                status=ImportJob.STATUS_COMPLETED,
+                total_rows=25,
+                successful_rows=23,
+                failed_rows=2,
+                duplicate_rows=1,
+                invalid_rows=1,
+                error_report=[{"row": 14, "email": "invalid-email", "error": "Invalid email format"}],
+            )
+            ImportJob.objects.create(
+                event=first_event,
+                uploaded_by=organizer,
+                file_name="engineering_cohort_2.xlsx",
+                status=ImportJob.STATUS_COMPLETED,
+                total_rows=18,
+                successful_rows=18,
+                failed_rows=0,
+                duplicate_rows=0,
+                invalid_rows=0,
+                error_report=[],
+            )
+
+        # 2. Sample Waitlist entries
+        if not WaitlistEntry.objects.exists():
+            wl_ev = Event.objects.create(
+                title="AI Agents Hands-On Lab",
+                short_description="Limited-seat practical lab with 12-hour waitlist hold.",
+                description="Small-group hands-on workshop.",
+                organisation=org,
+                organiser=organizer,
+                venue=first_event.venue,
+                start_datetime=timezone.now() + timedelta(days=3),
+                end_datetime=timezone.now() + timedelta(days=3, hours=4),
+                max_capacity=1,
+                waitlist_enabled=True,
+                geolocation_required=False,
+                status=Event.STATUS_PUBLISHED,
+                created_by=organizer,
+            )
+            EventAssignment.objects.get_or_create(user=organizer, event_id=wl_ev.id, role_scope=Role.ORGANIZER)
+            sample_parts = list(User.objects.filter(is_demo=True)[:3])
+            for p in sample_parts:
+                try:
+                    register_participant(participant=p, event_id=wl_ev.id, source=Registration.SOURCE_PUBLIC, actor=p)
+                except Exception:
+                    pass
+
+        # 3. Sample GeneratedReports (CSV, XLSX, PDF)
+        if not GeneratedReport.objects.exists():
+            for rt, fmt in [("attendance", "csv"), ("registrations", "xlsx"), ("event_summary", "pdf")]:
+                rpt = GeneratedReport.objects.create(
+                    report_type=rt,
+                    export_format=fmt,
+                    event=first_event,
+                    organisation=org,
+                    generated_by=organizer,
+                )
+                build_report_file(rpt)
+
+        # 4. Ensure Organizer & Super Admin have sample In-App Notifications & Certificate
+        for target_role in [Role.ORGANIZER, Role.SUPER_ADMIN]:
+            u = user_map.get(target_role)
+            if u and not InAppNotification.objects.filter(user=u).exists():
+                InAppNotification.objects.create(
+                    user=u,
+                    event=first_event,
+                    title="Welcome to EventSync",
+                    message=f"'{first_event.title}' is live with active registrations and check-ins.",
+                    category="event_published",
+                )
+                InAppNotification.objects.create(
+                    user=u,
+                    event=first_event,
+                    title="Volunteer Shifts Confirmed",
+                    message="Check-in desk volunteers have accepted their assigned shifts.",
+                    category="shift_assigned",
+                )
+
+        tpl = CertificateTemplate.objects.first()
+        if tpl:
+            from apps.certificates.models import Certificate
+            for target_role in [Role.ORGANIZER, Role.SUPER_ADMIN]:
+                u = user_map.get(target_role)
+                if u and not Certificate.objects.filter(template=tpl, recipient=u).exists():
+                    Certificate.objects.create(
+                        template=tpl,
+                        event=tpl.event,
+                        recipient=u,
+                        status=Certificate.STATUS_ISSUED,
+                        issued_at=timezone.now(),
+                    )

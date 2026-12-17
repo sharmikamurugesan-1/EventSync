@@ -88,8 +88,8 @@ export function AnalyticsReportsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap justify-between items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Rule-Based Analytics &amp; Reports</h1>
-            <p className="text-sm text-[#A1A1AA]">Live database aggregations and downloadable CSV, Excel, and PDF reports.</p>
+            <h1 className="text-2xl font-bold">Insights &amp; Reports</h1>
+            <p className="text-sm text-[#A1A1AA]">Live event numbers, attendance trends, and downloadable summaries.</p>
           </div>
           <select
             value={eventId}
@@ -109,8 +109,8 @@ export function AnalyticsReportsPage() {
           <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Registrations</div><div className="text-2xl font-bold mt-1">{analytics?.registrations.total ?? 0}</div></div>
           <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Attendance %</div><div className="text-2xl font-bold text-[#22C55E] mt-1">{analytics?.attendance.attendance_percentage ?? 0}%</div></div>
           <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Volunteers</div><div className="text-2xl font-bold text-[#FF7A18] mt-1">{analytics?.volunteers.total_volunteers ?? 0}</div></div>
-          <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Outbox (Demo)</div><div className="text-2xl font-bold mt-1">{analytics?.notifications.total_outbox ?? 0}</div></div>
-          <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Scan Failures</div><div className="text-2xl font-bold text-[#EF4444] mt-1">{(analytics?.operations.qr_failures ?? 0) + (analytics?.operations.otp_failures ?? 0)}</div></div>
+          <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Messages Sent</div><div className="text-2xl font-bold mt-1">{analytics?.notifications.total_outbox ?? 0}</div></div>
+          <div className="glass-card p-4"><div className="text-xs text-[#A1A1AA]">Check-In Issues</div><div className="text-2xl font-bold text-[#EF4444] mt-1">{(analytics?.operations.qr_failures ?? 0) + (analytics?.operations.otp_failures ?? 0)}</div></div>
         </div>
 
         {/* Recharts Trends */}
