@@ -18,20 +18,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const token = getAccessToken();
-    if (!token) {
+    const signedOutExplicitly = sessionStorage.getItem("eventsync_signed_out") === "1";
+
+    if (token) {
+      apiFetch<{ user: UserProfile }>("/auth/me/")
+        .then((res) => setUser(res.user))
+        .catch(() => {
+          clearTokens();
+          setUser(null);
+        })
+        .finally(() => setLoading(false));
+      return;
+    }
+
+    if (signedOutExplicitly) {
       setLoading(false);
       return;
     }
-    apiFetch<{ user: UserProfile }>("/auth/me/")
-      .then((res) => setUser(res.user))
-      .catch(() => {
-        clearTokens();
-        setUser(null);
+
+    // Direct workspace entry: initialize default Organizer session seamlessly
+    apiFetch<AuthResponse>("/auth/login/", {
+      method: "POST",
+      body: JSON.stringify({
+        email: "organizer@eventsync.local",
+        password: "Organizer@123",
+      }),
+    })
+      .then((res) => {
+        setTokens(res.access, res.refresh);
+        setUser(res.user);
       })
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = async (email: string, password: string) => {
+    sessionStorage.removeItem("eventsync_signed_out");
     const res = await apiFetch<AuthResponse>("/auth/login/", {
       method: "POST",
       body: JSON.stringify({ email, password }),
@@ -42,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    sessionStorage.setItem("eventsync_signed_out", "1");
     const refresh = localStorage.getItem("eventsync_refresh_token");
     if (refresh) {
       apiFetch("/auth/logout/", {

@@ -11,8 +11,6 @@ import {
   LayoutDashboard,
   MapPin,
   QrCode,
-  Settings,
-  ShieldCheck,
   Users,
   Zap,
 } from "lucide-react";
@@ -45,8 +43,6 @@ const NAV_GROUPS: NavItem[] = [
   { label: "Analytics & Reports", to: "/analytics", icon: BarChart3, roles: ["super_admin", "admin", "organizer"] },
   { label: "Certificates & Feedback", to: "/certificates-feedback", icon: Award, roles: ALL_ROLES },
   { label: "Communication", to: "/communication", icon: Bell, roles: ALL_ROLES },
-  { label: "Security & Approvals", to: "/security", icon: ShieldCheck, roles: ["super_admin", "admin", "organizer"] },
-  { label: "Settings", to: "/settings", icon: Settings, roles: ALL_ROLES },
 ];
 
 export function Sidebar({

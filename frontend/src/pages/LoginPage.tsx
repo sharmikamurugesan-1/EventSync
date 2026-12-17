@@ -28,14 +28,14 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(circle_at_20%_20%,rgba(229,57,53,0.16),transparent_45%),#090909]">
-      <div className="w-full max-w-md space-y-4">
+      <div className="w-full max-w-md">
         <div className="glass-card p-7">
           <div className="flex flex-col items-center text-center mb-6">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#E53935] to-[#FF7A18] flex items-center justify-center mb-3 shadow-lg shadow-[#E53935]/30">
               <Zap className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">EventSync Enterprise</h1>
-            <p className="text-sm text-[#A1A1AA] mt-1">Sign in to your role-scoped workspace</p>
+            <h1 className="text-2xl font-bold tracking-tight">EventSync</h1>
+            <p className="text-sm text-[#A1A1AA] mt-1">Sign in to your workspace</p>
           </div>
 
           {error && (
@@ -52,7 +52,7 @@ export function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@eventsync.local"
+                placeholder="you@example.com"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#101010] border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#FF7A18]"
               />
             </div>
@@ -83,16 +83,6 @@ export function LoginPage() {
               Create an account
             </Link>
           </p>
-        </div>
-
-        <div className="glass-elevated p-4 text-xs text-[#71717A] space-y-1">
-          <div className="font-semibold text-[#A1A1AA] mb-1">Local Demo Accounts (6 Roles)</div>
-          <div>Super Admin: <code className="text-[#F5F5F5]">superadmin@eventsync.local</code> / SuperAdmin@123</div>
-          <div>Admin: <code className="text-[#F5F5F5]">admin@eventsync.local</code> / Admin@123</div>
-          <div>Organizer: <code className="text-[#F5F5F5]">organizer@eventsync.local</code> / Organizer@123</div>
-          <div>Staff: <code className="text-[#F5F5F5]">staff@eventsync.local</code> / Staff@123</div>
-          <div>Volunteer: <code className="text-[#F5F5F5]">volunteer@eventsync.local</code> / Volunteer@123</div>
-          <div>Participant: <code className="text-[#F5F5F5]">participant@eventsync.local</code> / Participant@123</div>
         </div>
       </div>
     </div>
