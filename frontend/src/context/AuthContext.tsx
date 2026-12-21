@@ -18,7 +18,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const token = getAccessToken();
-    const signedOutExplicitly = sessionStorage.getItem("eventsync_signed_out") === "1";
 
     if (token) {
       apiFetch<{ user: UserProfile }>("/auth/me/")
@@ -28,11 +27,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(null);
         })
         .finally(() => setLoading(false));
-      return;
-    }
-
-    if (signedOutExplicitly) {
-      setLoading(false);
       return;
     }
 
